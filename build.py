@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""Arma el sitio estático de NotiLatinos.
+
+Entrada:  ediciones/AAAA-MM-DD.html  (cada edición diaria en un solo archivo,
+          con la portada, las secciones y todas las notas dentro)
+          img/                        (fotos)
+Salida:   docs/                       (lo que publica GitHub Pages)
+
+Cada nota recibe su propia dirección permanente:
+    https://www.notilatinos.com/AAAA/MM/DD/titulo-de-la-nota/
+con su título, descripción, foto para redes, datos para Google News,
+sitemap y RSS. Los enlaces viejos con "#/nota/..." se redirigen solos.
+"""
+import copy, datetime as dt, glob, html, json, os, re, shutil, unicodedata
+from email.utils import format_datetime
+from bs4 import BeautifulSoup
+
+DOM = "https://www.notilatinos.com"
+RAIZ = os.path.dirname(os.path.abspath(__file__))
+SAL = os.path.join(RAIZ, "docs")
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+         "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def slugify(t, n=70):
+    t = unicodedata.normalize("NFD", t.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    if len(t) > n:
+        t = t[:n].rsplit("-", 1)[0]
+    return t or "nota"
+
+
+def norm(t):
+    return slugify(t, 400)
+
+
+def texto(el):
+    return re.sub(r"\s+", " ", el.get_text(" ", strip=True)) if el else ""
+
+
+def escribir(ruta_rel, contenido):
+    ruta = os.path.join(SAL, ruta_rel)
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(contenido)
+
+
+# ---------------------------------------------------------------- ediciones
+def cargar_ediciones():
+    eds = []
+    for f in sorted(glob.glob(os.path.join(RAIZ, "ediciones", "*.html"))):
+        fecha = dt.date.fromisoformat(os.path.basename(f)[:10])
+        with open(f, encoding="utf-8") as fh:
+            eds.append((fecha, BeautifulSoup(fh.read(), "lxml")))
+    if not eds:
+        raise SystemExit("No hay ediciones en ediciones/")
+    return eds
+
+
+def notas_de(soup):
+    return soup.select("article.nota[id^=vista-]")
+
+
+# --------------------------------------------------------------- registro
+def construir_registro(eds):
+    """Asigna a cada nota una URL permanente. Una nota que se repite en
+    ediciones siguientes (mismo titular) conserva la URL del primer día."""
+    por_titulo, usadas = {}, set()
+    mapas = []          # por edición: slug -> url
+    notas = []          # cada nota publicada una sola vez
+    for fecha, soup in eds:
+        mapa = {}
+        for art in notas_de(soup):
+            slug = art["id"][len("vista-"):]
+            h1 = art.find("h1")
+            titulo = texto(h1)
+            clave = norm(titulo)
+            if clave in por_titulo:
+                mapa[slug] = por_titulo[clave]["url"]
+                continue
+            base = f"/{fecha:%Y/%m/%d}/{slugify(titulo)}/"
+            url, i = base, 2
+            while url in usadas:
+                url = base[:-1] + f"-{i}/"; i += 1
+            usadas.add(url)
+            info = {"url": url, "fecha": fecha, "slug": slug, "titulo": titulo,
+                    "art": art, "soup": soup,
+                    "seccion": art.get("data-seccion", "")}
+            por_titulo[clave] = info
+            mapa[slug] = url
+            notas.append(info)
+        mapas.append(mapa)
+    return notas, mapas
+
+
+# ------------------------------------------------------------ reescritura
+def ruta_de_hash(h, mapa):
+    h = re.sub(r"^#/?", "", h or "")
+    p = h.split("/")
+    if not h or h == "portada":
+        return "/"
+    if p[0] == "seccion" and len(p) > 1:
+        return f"/seccion/{p[1]}/"
+    if p[0] == "contacto":
+        return "/contacto/"
+    if p[0] == "nota" and len(p) > 1:
+        return mapa.get("/".join(p[1:]), "/")
+    if h in mapa:
+        return mapa[h]
+    return None
+
+
+def reescribir(nodo, mapa):
+    for a in nodo.find_all("a", href=True):
+        h = a["href"]
+        if h.startswith("#/") or (h.startswith("#") and len(h) > 1):
+            nueva = ruta_de_hash(h, mapa)
+            if nueva:
+                a["href"] = nueva
+        elif h.startswith("https://www.notilatinos.com/#/"):
+            nueva = ruta_de_hash(h.split("#", 1)[1], mapa)
+            if nueva:
+                a["href"] = DOM + nueva
+    for el in nodo.find_all(src=True):
+        el["src"] = re.sub(r"^(\.\./)*img/", "/img/", el["src"])
+    for el in nodo.find_all("link", href=True):
+        el["href"] = re.sub(r"^(\.\./)*img/", "/img/", el["href"])
+    for el in nodo.find_all(["img", "source"], srcset=True):
+        el["srcset"] = re.sub(r"(\.\./)*img/", "/img/", el["srcset"])
+
+
+# ------------------------------------------------------------- plantillas
+def plantilla(soup, mapa):
+    """Devuelve (head_css, cabecera, pie, script_comparte) ya reescritos."""
+    s = copy.copy(soup)
+    estilo = str(s.find("style"))
+    fuentes = "".join(str(l) for l in s.find_all("link")
+                      if "fonts" in (l.get("href") or ""))
+    cab = s.find("header")
+    pie = s.find("footer")
+    for n in (cab, pie):
+        reescribir(n, mapa)
+    scripts = [x.string or "" for x in s.find_all("script")]
+    comparte = next((x for x in scripts if "compartir" in x and "ICO" in x), "")
+    comparte = comparte.replace("'https://www.notilatinos.com/#/nota/'+slug",
+                                "(document.querySelector('link[rel=canonical]')||{}).href||location.href")
+    return estilo, fuentes, str(cab), str(pie), comparte
+
+
+BUSCADOR_JS = """
+(function(){
+  var inp=document.getElementById('busca'), caja=document.getElementById('busca-res');
+  if(!inp||!caja) return;
+  var NOTAS=null;
+  function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}
+  function cargar(cb){ if(NOTAS) return cb();
+    fetch('/buscar.json').then(function(r){return r.json();}).then(function(d){NOTAS=d;cb();}).catch(function(){}); }
+  function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  inp.addEventListener('input',function(){
+    var q=norm(inp.value.trim());
+    if(q.length<2){caja.hidden=true;caja.innerHTML='';return;}
+    cargar(function(){
+      var res=NOTAS.filter(function(n){return norm(n.t+' '+n.k).indexOf(q)>-1;}).slice(0,8);
+      caja.innerHTML=res.length?res.map(function(n){
+        return '<a href="'+n.u+'"><span class="k">'+esc(n.k)+' · '+esc(n.f)+'</span><span class="t">'+esc(n.t)+'</span></a>';
+      }).join(''):'<div class="busca-vacio">Sin resultados para esa búsqueda.</div>';
+      caja.hidden=false;
+    });
+  });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.buscador')) caja.hidden=true;
+    var b=e.target.closest&&e.target.closest('.card-bajada');
+    if(b){var t=b.closest('.card'),a=t&&t.querySelector('a.btn'); if(a) location.href=a.getAttribute('href');}
+  });
+})();
+"""
+
+
+def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
+           tipo="website", extra_head="", ld=None, extra_js=""):
+    estilo, fuentes, cab, pie, comparte = tpl
+    if activa:
+        cab = re.sub(r'(<a )(href="%s")' % re.escape(activa),
+                     r'\1class="activa" aria-current="page" \2', cab, count=1)
+    img = imagen or f"{DOM}/img/b1d642cade93.webp"
+    e = html.escape
+    ld_txt = (f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+              if ld else "")
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(titulo)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(canon)}">
+<meta property="og:site_name" content="NotiLatinos">
+<meta property="og:locale" content="es_US">
+<meta property="og:type" content="{tipo}">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(canon)}">
+<meta property="og:image" content="{e(img)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(titulo)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{e(img)}">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="/img/b1d642cade93.webp">
+<link rel="alternate" type="application/rss+xml" title="NotiLatinos" href="{DOM}/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{fuentes}
+{estilo}
+{extra_head}{ld_txt}
+</head>
+<body>
+{cab}
+<main class="cont">
+{cuerpo}
+</main>
+{pie}
+<script>{BUSCADOR_JS}</script>
+<script>{comparte}</script>
+{extra_js}
+</body>
+</html>
+"""
+
+
+def fecha_larga(f):
+    dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+    return f"{dias[f.weekday()]} {f.day} de {MESES[f.month-1]} de {f.year}"
+
+
+# ------------------------------------------------------------------ build
+def main():
+    eds = cargar_ediciones()
+    notas, mapas = construir_registro(eds)
+    if os.path.isdir(SAL):
+        shutil.rmtree(SAL)
+    os.makedirs(SAL)
+    shutil.copytree(os.path.join(RAIZ, "img"), os.path.join(SAL, "img"))
+    idx_ed = {f: i for i, (f, _) in enumerate(eds)}
+
+    # --- notas, cada una con su página
+    for n in notas:
+        i = idx_ed[n["fecha"]]
+        mapa = mapas[i]
+        tpl = plantilla(n["soup"], mapa)
+        art = copy.copy(n["art"])
+        reescribir(art, mapa)
+        del art["hidden"]
+        art["id"] = "nota"
+        bajada = texto(art.select_one(".bajada")) or n["titulo"]
+        im = art.select_one(".fig-heroe img") or art.find("img")
+        imagen = DOM + im["src"] if im and im.get("src", "").startswith("/") else None
+        n["desc"], n["imagen"] = bajada, imagen
+        n["kicker"] = texto(art.select_one(".nota-kicker")) or n["seccion"]
+        pub = dt.datetime.combine(n["fecha"], dt.time(5, 0)).isoformat() + "-05:00"
+        ld = {"@context": "https://schema.org", "@type": "NewsArticle",
+              "headline": n["titulo"][:110], "description": bajada,
+              "datePublished": pub, "dateModified": pub,
+              "mainEntityOfPage": DOM + n["url"],
+              "image": [imagen] if imagen else [],
+              "inLanguage": "es",
+              "author": {"@type": "Organization", "name": "Redacción NotiLatinos", "url": DOM},
+              "publisher": {"@type": "NewsMediaOrganization", "name": "NotiLatinos", "url": DOM,
+                            "logo": {"@type": "ImageObject", "url": f"{DOM}/img/b1d642cade93.webp"}}}
+        extra = (f'<meta property="article:published_time" content="{pub}">'
+                 f'<meta property="article:section" content="{html.escape(n["kicker"])}">')
+        escribir(n["url"].strip("/") + "/index.html",
+                 pagina(tpl, titulo=f'{n["titulo"]} — NotiLatinos', desc=bajada,
+                        canon=DOM + n["url"], cuerpo=str(art), imagen=imagen,
+                        tipo="article", extra_head=extra, ld=ld,
+                        activa=f'/seccion/{n["seccion"]}/' if n["seccion"] else ""))
+
+    # --- edición más reciente: portada, secciones, contacto
+    f_hoy, s_hoy = eds[-1]
+    mapa = mapas[-1]
+    tpl = plantilla(s_hoy, mapa)
+    port = copy.copy(s_hoy.find(id="portada"))
+    reescribir(port, mapa); port.attrs.pop("hidden", None)
+    titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
+    desc_portada = ("NotiLatinos: política, migración, deportes, economía, salud y más. "
+                    "Noticias para la comunidad latina en Estados Unidos.")
+    # redirección de enlaces viejos con "#/..."
+    todos = {}
+    for m in mapas:
+        todos.update(m)
+    redir = ("<script>(function(){var h=location.hash;if(!h||h.length<3)return;"
+             "var M=%s;h=h.replace(/^#\\/?/,'');var p=h.split('/'),u=null;"
+             "if(p[0]==='nota')u=M[p.slice(1).join('/')];"
+             "else if(p[0]==='seccion'&&p[1])u='/seccion/'+p[1]+'/';"
+             "else if(p[0]==='contacto')u='/contacto/';"
+             "else if(M[h])u=M[h];"
+             "if(u)location.replace(u);})();</script>") % json.dumps(todos, ensure_ascii=False)
+    org = {"@context": "https://schema.org", "@type": "NewsMediaOrganization",
+           "name": "NotiLatinos", "url": DOM, "email": "info@notilatinos.com",
+           "logo": f"{DOM}/img/b1d642cade93.webp",
+           "sameAs": ["https://www.youtube.com/@NotiLatinos", "https://www.facebook.com/NotiLatinos",
+                      "https://www.instagram.com/notilatinos/", "https://www.threads.com/@notilatinos",
+                      "https://www.tiktok.com/@notilatinosnews"]}
+    escribir("index.html", pagina(tpl, titulo=titulo_portada, desc=desc_portada, canon=DOM + "/",
+                                  cuerpo=str(port), activa="/", extra_head=redir, ld=org))
+    escribir("404.html", pagina(tpl, titulo="Página no encontrada — NotiLatinos",
+                                desc=desc_portada, canon=DOM + "/", extra_head=redir,
+                                cuerpo='<div class="pagina"><div class="pagina-cab"><h1>No encontramos esa página</h1>'
+                                       '<p class="pagina-desc">Puede que la nota se haya movido. '
+                                       '<a href="/">Vuelve a la portada</a> o usa el buscador.</p></div></div>'))
+
+    for pg in s_hoy.select("div.pagina[id^=pagina-]"):
+        nombre = pg["id"][len("pagina-"):]
+        p = copy.copy(pg); reescribir(p, mapa); p.attrs.pop("hidden", None)
+        h1 = texto(p.find("h1")) or nombre.title()
+        d = texto(p.select_one(".pagina-desc")) or desc_portada
+        ruta = "contacto/" if nombre == "contacto" else f"seccion/{nombre}/"
+        escribir(ruta + "index.html",
+                 pagina(tpl, titulo=f"{h1} — NotiLatinos", desc=d, canon=f"{DOM}/{ruta}",
+                        cuerpo=str(p), activa=f"/{ruta}"))
+
+    # --- ediciones anteriores: /edicion/AAAA-MM-DD/ y /ayer/
+    archivo = []
+    for (f, s), m in zip(eds[:-1], mapas[:-1]):
+        t = plantilla(s, m)
+        p = copy.copy(s.find(id="portada")); reescribir(p, m); p.attrs.pop("hidden", None)
+        ruta = f"edicion/{f.isoformat()}/"
+        escribir(ruta + "index.html",
+                 pagina(t, titulo=f"Edición del {fecha_larga(f)} — NotiLatinos", desc=desc_portada,
+                        canon=f"{DOM}/{ruta}", cuerpo=p.decode() if hasattr(p, 'decode') else str(p)))
+        archivo.append((f, ruta))
+    if archivo:
+        f, ruta = archivo[-1]
+        escribir("ayer/index.html",
+                 f'<!DOCTYPE html><meta charset="utf-8"><link rel="canonical" href="{DOM}/{ruta}">'
+                 f'<meta http-equiv="refresh" content="0; url=/{ruta}"><a href="/{ruta}">Edición de ayer</a>')
+
+    # --- buscador, sitemap, rss, robots, CNAME
+    notas_ord = sorted(notas, key=lambda n: (n["fecha"], n["url"]), reverse=True)
+    escribir("buscar.json", json.dumps(
+        [{"u": n["url"], "t": n["titulo"], "k": n["kicker"], "f": f'{n["fecha"].day} {MESES[n["fecha"].month-1][:3]}'}
+         for n in notas_ord], ensure_ascii=False, separators=(",", ":")))
+
+    hoy = f_hoy.isoformat()
+    urls = [(DOM + "/", hoy)]
+    urls += [(f"{DOM}/{('contacto/' if pg['id']=='pagina-contacto' else 'seccion/'+pg['id'][7:]+'/')}", hoy)
+             for pg in s_hoy.select("div.pagina[id^=pagina-]")]
+    urls += [(f"{DOM}/{r}", f.isoformat()) for f, r in archivo]
+    urls += [(DOM + n["url"], n["fecha"].isoformat()) for n in notas_ord]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{html.escape(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls]
+    sm.append("</urlset>")
+    escribir("sitemap.xml", "\n".join(sm))
+
+    # Google News: solo lo de los últimos 2 días
+    limite = f_hoy - dt.timedelta(days=2)
+    nn = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+          'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    for n in notas_ord:
+        if n["fecha"] < limite:
+            continue
+        nn.append(f"<url><loc>{html.escape(DOM + n['url'])}</loc><news:news><news:publication>"
+                  f"<news:name>NotiLatinos</news:name><news:language>es</news:language></news:publication>"
+                  f"<news:publication_date>{n['fecha'].isoformat()}T05:00:00-05:00</news:publication_date>"
+                  f"<news:title>{html.escape(n['titulo'])}</news:title></news:news></url>")
+    nn.append("</urlset>")
+    escribir("news-sitemap.xml", "\n".join(nn))
+
+    items = []
+    for n in notas_ord[:60]:
+        fecha = format_datetime(dt.datetime.combine(n["fecha"], dt.time(10, 0), tzinfo=dt.timezone.utc))
+        img = (f'<enclosure url="{html.escape(n["imagen"])}" type="image/webp" length="0"/>'
+               if n.get("imagen") else "")
+        items.append(f"<item><title>{html.escape(n['titulo'])}</title><link>{DOM}{n['url']}</link>"
+                     f"<guid isPermaLink=\"true\">{DOM}{n['url']}</guid><pubDate>{fecha}</pubDate>"
+                     f"<category>{html.escape(n['kicker'])}</category>"
+                     f"<description>{html.escape(n.get('desc',''))}</description>{img}</item>")
+    escribir("rss.xml", '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+             f"<title>NotiLatinos</title><link>{DOM}/</link><language>es</language>"
+             "<description>Noticias para la comunidad latina en Estados Unidos.</description>"
+             + "".join(items) + "</channel></rss>")
+    escribir("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\nSitemap: {DOM}/news-sitemap.xml\n")
+    escribir("CNAME", "www.notilatinos.com\n")
+    escribir(".nojekyll", "")
+    print(f"Listo: {len(notas)} notas, {len(eds)} ediciones, portada del {hoy}.")
+
+
+if __name__ == "__main__":
+    main()

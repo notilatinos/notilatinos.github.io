@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Economía — NotiLatinos</title>
+<meta name="description" content="Tasas, peso, remesas, petróleo e inflación: lo que le pasa a tu bolsillo en cada país.">
+<link rel="canonical" href="https://www.notilatinos.com/seccion/economia/">
+<meta property="og:site_name" content="NotiLatinos">
+<meta property="og:locale" content="es_US">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Economía — NotiLatinos">
+<meta property="og:description" content="Tasas, peso, remesas, petróleo e inflación: lo que le pasa a tu bolsillo en cada país.">
+<meta property="og:url" content="https://www.notilatinos.com/seccion/economia/">
+<meta property="og:image" content="https://www.notilatinos.com/img/b1d642cade93.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Economía — NotiLatinos">
+<meta name="twitter:description" content="Tasas, peso, remesas, petróleo e inflación: lo que le pasa a tu bolsillo en cada país.">
+<meta name="twitter:image" content="https://www.notilatinos.com/img/b1d642cade93.webp">
+<meta name="robots" content="max-image-preview:large">
+<link rel="icon" href="/img/b1d642cade93.webp">
+<link rel="alternate" type="application/rss+xml" title="NotiLatinos" href="https://www.notilatinos.com/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,500;0,600;0,700;1,500&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{color-scheme:light;
+ /* Identidad NotiLatinos: azul petróleo, dorado del logo y marfil.
+    El rojo vive solo en el logo oficial. */
+ --petroleo:#0b2a3c; --petroleo-osc:#071e2b; --petroleo-claro:#0f4a63;
+ --dorado:#f5c400; --dorado-suave:#fbe7a1;
+ --tinta:#1d1912; --gris:#5e564a; --linea:#e3d9c6; --fondo:#faf7f0; --fondo-suave:#f3eddc;
+ --papel:#ffffff;}
+*{box-sizing:border-box}
+html{scroll-behavior:auto} /* ningún botón arrastra la vista: cada uno abre su página */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+ font-family:Barlow,system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55;
+ -webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.cont{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3,.item-h-tit,.sig-titulo,.ult-tit{font-family:"Barlow Condensed",Barlow,sans-serif}
+
+/* Cinta de demo */
+.demo{background:#e9dfc8;color:#4a3f20;text-align:center;font-weight:700;font-size:12.5px;
+ letter-spacing:.1em;text-transform:uppercase;padding:7px 16px;line-height:1.4}
+.demo span{font-weight:500;letter-spacing:.02em;text-transform:none}
+
+/* Barra superior */
+.barra-top{background:var(--petroleo-osc);color:#b9ceda;font-size:12px}
+.barra-top-in{display:flex;align-items:center;gap:22px;min-height:38px}
+.barra-fecha{font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.barra-links{display:flex;gap:20px;flex:1}
+.barra-links a{color:#b9ceda;text-decoration:none;font-weight:600;letter-spacing:.1em;
+ text-transform:uppercase;font-size:11.5px;padding:10px 0}
+.barra-links a:hover{color:var(--dorado)}
+.buscador{position:relative;margin-left:auto}
+.buscador input{width:210px;max-width:46vw;background:#0f3448;border:1px solid #1e4e66;color:#fff;
+ font:500 14px Barlow,sans-serif;padding:7px 12px 7px 34px;border-radius:2px;outline:none}
+.buscador input::placeholder{color:#8fb0c2}
+.buscador input:focus{border-color:var(--dorado)}
+.buscador svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.busca-res{position:absolute;right:0;top:calc(100% + 6px);width:340px;max-width:86vw;background:var(--papel);
+ color:var(--tinta);border:1px solid var(--linea);box-shadow:0 18px 40px -18px rgba(11,42,60,.5);z-index:80}
+.busca-res a{display:block;padding:11px 14px;text-decoration:none;border-bottom:1px solid var(--linea)}
+.busca-res a:last-child{border-bottom:none}
+.busca-res a:hover{background:var(--fondo-suave)}
+.busca-res .k{display:inline-block;background:var(--dorado);color:var(--tinta);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px;margin-bottom:4px}
+.busca-res .t{display:block}
+.busca-res .t{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:18px;line-height:1.15;text-transform:uppercase}
+.busca-vacio{padding:13px 14px;font-size:14px;color:var(--gris)}
+
+/* Cabecera principal */
+.cabecera{background:var(--petroleo);color:#fff;position:sticky;top:0;z-index:60;
+ border-bottom:4px solid var(--dorado)}
+.cabecera-in{display:flex;align-items:center;gap:26px;padding-top:12px;padding-bottom:12px}
+.marca{display:flex;align-items:center;gap:13px;text-decoration:none;flex:none}
+.marca img{width:58px;height:58px;aspect-ratio:1}
+.marca-txt{line-height:.9}
+.marca-nombre{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:38px;
+ letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.marca-nombre .rojo{color:var(--dorado)}
+.marca-lema{display:block;font-size:10.5px;font-weight:600;letter-spacing:.24em;
+ text-transform:uppercase;color:#9db8c7;margin-top:4px}
+.nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 4px;margin-left:auto}
+.nav a{color:#fff;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:600;
+ font-size:18px;letter-spacing:.05em;text-transform:uppercase;padding:9px 10px;line-height:1}
+.nav a:hover,.nav a:active{color:var(--tinta);background:var(--dorado)}
+
+/* Cinta última hora */
+.cinta-ultima{background:var(--dorado);margin-top:18px;
+ box-shadow:0 3px 0 var(--petroleo)}
+.cinta-in{display:flex;align-items:center;gap:14px;padding:13px 16px}
+.cinta-tag{background:var(--petroleo);color:#fff;font-weight:700;font-size:12px;letter-spacing:.12em;
+ text-transform:uppercase;padding:5px 10px;flex:none}
+.cinta-ultima a{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:19px;
+ text-transform:uppercase;text-decoration:none;line-height:1.15}
+.cinta-ultima a{color:var(--tinta)}
+.cinta-ultima a:hover{color:var(--petroleo);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--dorado)}
+
+main{padding:0 0 70px}
+.principal{margin-top:28px}
+.nota{padding-top:28px}
+
+/* Tarjetas */
+.card{display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linea);
+ box-shadow:0 2px 0 rgba(11,42,60,.06)}
+.card-img{position:relative;display:block;overflow:hidden;background:#e8dfcc}
+.card-img img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .45s ease}
+.card:hover .card-img img{transform:scale(1.035)}
+.kicker{position:absolute;left:0;bottom:0;background:var(--dorado);color:var(--tinta);
+ font-weight:700;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+ padding:5px 10px;line-height:1.2}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{margin:0;font-weight:700;font-size:23px;line-height:1.08;text-transform:uppercase}
+.card h3 a{display:block;text-decoration:none;cursor:pointer;padding:2px 0}
+.card h3 a:hover{color:var(--petroleo-claro);text-decoration:underline;text-decoration-thickness:2px;
+ text-underline-offset:3px}
+.card h3 a:active{color:var(--petroleo)}
+.card-bajada{margin:0;font-size:16.5px;line-height:1.5;color:var(--gris);cursor:pointer}
+.btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;
+ border:2px solid var(--dorado);color:var(--tinta);text-decoration:none;background:var(--dorado);
+ font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;
+ padding:9px 14px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:hover,.btn:active{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.card-img,.item-h,.ultimo-lista a,.cinta-ultima a,.siguiente{cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+.nota h1:focus{outline:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--petroleo-claro);outline-offset:2px}
+
+/* Bloque principal: 4 columnas */
+.principal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.card-heroe{grid-column:span 2}
+.card-heroe h3{font-size:44px;line-height:1.02}
+.card-heroe .card-bajada{font-size:18.5px;max-width:34em}
+.card-heroe .kicker{font-size:13px;padding:6px 12px}
+.card-heroe .btn{background:var(--dorado);border-color:var(--petroleo);color:var(--tinta);font-size:13.5px;padding:12px 18px;box-shadow:3px 3px 0 var(--petroleo)}
+.card-heroe .btn:hover,.card-heroe .btn:active{background:var(--petroleo);border-color:var(--petroleo);color:#fff}
+.card-sec h3{font-size:26px}
+.fila-4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:34px;
+ padding-top:30px;border-top:1px solid var(--linea)}
+.fila-3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+
+/* Bloques y títulos de sección */
+.bloque{margin-top:58px}
+.bloque-titulo{display:flex;align-items:center;gap:18px;margin:0 0 24px;
+ font-weight:700;font-size:34px;text-transform:uppercase;letter-spacing:.02em;color:var(--petroleo);line-height:1.05}
+.bloque-titulo>span{box-shadow:inset 0 -.34em var(--dorado);padding:0 5px}
+.bloque-titulo::after{content:"";flex:1;border-top:2px solid var(--petroleo)}
+.bloque-sub{margin:-14px 0 20px;color:var(--gris);font-size:16px}
+.seccion-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:36px}
+.card-lider h3{font-size:34px;line-height:1.05}
+.lista-h{display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linea);padding:8px 18px;align-self:start}
+.item-h{display:flex;gap:16px;text-decoration:none;padding:15px 0;border-bottom:1px solid var(--linea);align-items:flex-start}
+.item-h:first-child{padding-top:10px}
+.item-h:last-child{border-bottom:none}
+.item-h img{width:150px;aspect-ratio:16/10;object-fit:cover;flex:none;background:#e8dfcc}
+.item-h-txt{display:block;min-width:0}
+.kicker-suelto{display:inline-block;background:var(--dorado);color:var(--tinta);font-weight:700;font-size:11px;
+ letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px;padding:1px 7px}
+.item-h-tit{font-weight:700;font-size:21px;line-height:1.1;text-transform:uppercase;display:block}
+.item-h:hover .item-h-tit{color:var(--petroleo-claro);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--dorado)}
+.bloque-doble{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+
+/* Lo último */
+.ultimo-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:40px}
+.ultimo-lista{list-style:none;margin:0;padding:4px 18px;background:var(--papel);border:1px solid var(--linea);border-top:5px solid var(--dorado)}
+.ultimo-lista li{border-bottom:1px solid var(--linea)}
+.ultimo-lista li:last-child{border-bottom:none}
+.ultimo-lista a{display:block;text-decoration:none;padding:13px 2px}
+.hora{display:inline-block;color:var(--petroleo);background:var(--dorado-suave);font-weight:700;font-size:12px;letter-spacing:.1em;
+ text-transform:uppercase;margin-bottom:5px;padding:1px 7px}
+.ult-tit{font-weight:600;font-size:20px;line-height:1.12;text-transform:uppercase;display:block}
+.ultimo-lista a:hover .ult-tit{color:var(--petroleo-claro);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--dorado)}
+.ultimo-destacadas{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+
+/* Nota completa */
+.nota-inner{max-width:860px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);padding:26px 42px 40px}
+.volver{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;
+ font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--petroleo);
+ text-decoration:underline;text-decoration-color:var(--dorado);text-decoration-thickness:3px;text-underline-offset:5px}
+.volver:hover{text-decoration:underline}
+.nota-kicker{display:block;width:fit-content;background:var(--dorado);color:var(--tinta);font-weight:700;font-size:13px;letter-spacing:.16em;
+ text-transform:uppercase;margin:16px 0 12px;padding:3px 10px}
+.nota h1{font-weight:700;font-size:clamp(36px,5.6vw,54px);line-height:1.02;
+ text-transform:uppercase;margin:0 0 16px}
+.bajada{font-size:clamp(18px,2.4vw,21px);line-height:1.5;color:var(--gris);margin:0 0 18px;font-weight:500}
+.firma{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--gris);border-top:3px solid var(--petroleo);border-bottom:1px solid var(--linea);
+ padding:10px 0;margin:0 0 26px}
+.nota figure{margin:0 0 30px}
+.nota figure img{width:100%}
+.fig-cuerpo{margin:34px 0!important}
+.fig-cuerpo img{aspect-ratio:16/9;object-fit:cover}
+.nota figcaption{font-size:13px;color:var(--gris);padding-top:8px;line-height:1.45;
+ border-bottom:1px solid var(--linea);padding-bottom:10px}
+.credito{display:block;margin-top:3px;font-size:11.5px;line-height:1.35;font-weight:500;color:#8a7f6c;letter-spacing:.01em}
+.cuerpo p{margin:0 0 1.15em;font-size:18.5px;line-height:1.7}
+.cuerpo h3{text-transform:uppercase;letter-spacing:.03em}
+h3.sec-abogados{font-size:30px;margin:46px 0 0;padding:20px 24px 6px;color:var(--petroleo);
+ background:var(--fondo-suave);border-top:5px solid var(--dorado)}
+.cuerpo p.abogado{background:var(--fondo-suave);padding:6px 24px 14px;margin:0;font-size:17.5px}
+h3.sec-fuentes{font-size:19px;letter-spacing:.12em;color:var(--gris);margin:40px 0 10px}
+ul.fuentes{margin:0 0 1.2em;padding-left:20px;color:var(--gris);font-size:15.5px;line-height:1.6}
+ul.fuentes li{margin-bottom:6px}
+p.fuentes-p{color:var(--gris);font-size:15.5px;line-height:1.6}
+p.descargo{margin-top:30px;padding-top:14px;border-top:1px solid var(--linea);
+ font-style:italic;font-size:15px;color:var(--gris)}
+.siguiente{display:flex;gap:20px;align-items:center;margin:48px 0 8px;padding:18px;
+ text-decoration:none;background:var(--petroleo);color:#fff;border-bottom:4px solid var(--dorado)}
+.siguiente img{width:190px;aspect-ratio:16/10;object-fit:cover;flex:none}
+.siguiente:hover .sig-titulo{color:var(--dorado)}
+.sig-label{display:block;font-weight:700;font-size:12px;letter-spacing:.14em;
+ text-transform:uppercase;color:var(--dorado);margin-bottom:7px}
+.sig-titulo{font-weight:700;font-size:27px;line-height:1.08;text-transform:uppercase;display:block}
+.titulo-tambien{margin-top:52px;font-size:28px}
+.volver-fin{margin-top:26px}
+
+/* Pie */
+footer{background:var(--petroleo);color:#c4d6e0;border-top:4px solid var(--dorado);
+ padding:52px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.pie-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:40px}
+.pie-marca{display:flex;align-items:center;gap:13px}
+.pie-marca img{width:64px;height:64px}
+.pie-lema{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+ color:#9db8c7;margin:16px 0 0;line-height:1.7}
+.pie-col h4{margin:0 0 16px;color:var(--dorado);font-size:12.5px;font-weight:700;
+ letter-spacing:.16em;text-transform:uppercase}
+.pie-col a{display:block;color:#c4d6e0;text-decoration:none;font-size:13px;font-weight:600;
+ letter-spacing:.08em;text-transform:uppercase;padding:6px 0}
+.pie-col a:hover{color:var(--dorado)}
+.pie-col .pie-mail{text-transform:none;letter-spacing:0;font-size:16px}
+.pie-tel{font-family:"Barlow Condensed",sans-serif;font-size:26px!important;font-weight:700;color:#fff!important;letter-spacing:.03em!important}
+.pie-nota{font-size:14.5px;color:#9db8c7;line-height:1.6;margin:10px 0 0}
+.pie-legal{border-top:1px solid #1e4e66;margin-top:42px;padding-top:20px;display:flex;
+ justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#8fb0c2;
+ letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+
+@media (max-width:1020px){
+ .principal-grid{grid-template-columns:1fr 1fr}
+ .card-heroe{grid-column:span 2}
+ .fila-4{grid-template-columns:1fr 1fr}
+ .ultimo-grid{grid-template-columns:1fr}
+ .seccion-grid{grid-template-columns:1fr}
+ .bloque-doble{grid-template-columns:1fr}
+ .pie-grid{grid-template-columns:1fr 1fr}
+ .barra-links{display:none}
+}
+@media (max-width:680px){
+ .cont{padding:0 16px}
+ .cabecera-in{flex-direction:column;align-items:stretch;gap:8px;padding-top:10px;padding-bottom:8px}
+ .marca{justify-content:center}
+ .marca img{width:46px;height:46px}
+ .marca-nombre{font-size:31px}
+ .marca-lema{display:none}
+ .nav{justify-content:center;margin:0;gap:0 2px}
+ .nav a{font-size:15.5px;padding:7px 7px}
+ .barra-top-in{gap:10px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+ .barra-fecha{font-size:10.5px}
+ .buscador input{width:132px}
+ .principal-grid,.fila-4,.fila-3,.ultimo-destacadas{grid-template-columns:1fr}
+ .card-heroe{grid-column:auto}
+ .card-heroe h3{font-size:36px}
+ .card h3,.card-sec h3{font-size:26px}
+ .card-lider h3{font-size:29px}
+ .bloque{margin-top:46px}
+ .bloque-titulo{font-size:28px}
+ .item-h img{width:118px}
+ .item-h-tit{font-size:19px}
+ .cinta-in{align-items:flex-start}
+ .cinta-ultima a{font-size:17px}
+ .cuerpo p{font-size:17.5px}
+ h3.sec-abogados{padding:18px 18px 6px}
+ .cuerpo p.abogado{padding:6px 18px 12px}
+ .nota-inner{padding:18px 16px 28px}
+ .lista-h,.ultimo-lista{padding-left:14px;padding-right:14px}
+ .siguiente{flex-direction:column;align-items:stretch}
+ .siguiente img{width:100%}
+ .pie-grid{grid-template-columns:1fr;gap:30px}
+}
+
+/* Secciones ampliadas */
+.cabecera-in{flex-wrap:wrap;gap:8px 26px}
+.nav{flex-basis:100%;justify-content:flex-start;border-top:1px solid #1e4e66;padding-top:8px}
+.sub-seccion{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:40px 0 18px;font-size:25px;font-weight:700;text-transform:uppercase;color:var(--petroleo)}
+.sub-seccion>span{background:var(--petroleo);color:#fff;padding:3px 12px}
+.sub-seccion small{font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gris)}
+.fila-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fila-1-lider{max-width:820px}
+.fila-1-lider .card h3{font-size:36px}
+.card-compacta{flex-direction:row}
+.card-compacta .card-img{flex:0 0 38%}
+.card-compacta .card-img img{height:100%;aspect-ratio:auto;min-height:180px}
+.card-compacta h3{font-size:21px}
+.card-compacta .card-bajada{font-size:15px}
+.card-compacta .btn{padding:7px 11px;min-height:40px}
+.aviso-satira{background:var(--petroleo);color:#e8f0f4;border-bottom:4px solid var(--dorado);padding:18px 22px;font-size:17px;margin:0 0 8px}
+.aviso-satira strong{color:var(--dorado);letter-spacing:.08em}
+.manchetas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mancheta{background:var(--papel);border:2px solid var(--tinta);box-shadow:5px 5px 0 var(--dorado);padding:16px 18px}
+.mancheta p{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:23px;line-height:1.12;text-transform:uppercase;margin:8px 0 0}
+.mancheta-tag{background:var(--dorado);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:2px 7px}
+.caricatura{margin:0;background:var(--papel);border:1px solid var(--linea)}
+.caricatura img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.caricatura figcaption{padding:13px 16px 16px;font-size:15px;color:var(--gris)}
+.caricatura figcaption strong{display:block;color:var(--tinta);font-family:"Barlow Condensed",sans-serif;font-size:21px;text-transform:uppercase}
+.caricatura-globo{font-style:italic;margin:6px 0}
+.chistes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chiste{background:var(--fondo-suave);border:1px solid var(--linea);padding:16px 20px}
+.chiste p{margin:8px 0 0;font-size:17px}
+@media (max-width:1020px){.fila-2{grid-template-columns:1fr}.manchetas{grid-template-columns:1fr 1fr}}
+@media (max-width:680px){.cabecera{position:static}.fila-3,.manchetas,.chistes{grid-template-columns:1fr}.card-compacta{flex-direction:column}.card-compacta .card-img img{aspect-ratio:16/9;min-height:0}.fila-1-lider .card h3{font-size:29px}}
+
+/* Páginas secundarias: sección, nota y contacto abren página propia */
+[hidden]{display:none!important}
+.pagina{padding-top:28px}
+.pagina-cab{background:var(--petroleo);color:#fff;padding:26px 34px 30px;
+ border-bottom:5px solid var(--dorado);margin-bottom:36px}
+.migas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;
+ font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+.migas a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;
+ text-decoration-color:var(--dorado);text-decoration-thickness:3px;text-underline-offset:5px}
+.pagina-cab .migas{color:#9db8c7;margin:-8px 0 10px}
+.pagina-cab .migas a{color:var(--dorado)}
+.pagina-cab .migas a:hover{color:#fff}
+.miga-actual{color:#fff}
+.migas-nota{color:var(--gris)}
+.migas-nota a{color:var(--petroleo)}
+.migas-nota a:hover{color:var(--petroleo-claro)}
+.pagina-kicker{display:inline-block;background:var(--dorado);color:var(--tinta);
+ font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+ padding:3px 10px;margin:0 0 12px}
+.pagina-cab h1{margin:0;font-weight:700;font-size:clamp(42px,6.4vw,68px);line-height:.98;
+ text-transform:uppercase;letter-spacing:.01em}
+.pagina-cab h1:focus{outline:none}
+.pagina-desc{margin:14px 0 0;max-width:48em;font-size:18px;line-height:1.55;color:#c4d6e0}
+.pagina-meta{margin:20px 0 0;padding-top:14px;border-top:1px solid #1e4e66;
+ font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#9db8c7}
+.pagina .sub-seccion.primera{margin-top:0}
+.pagina-pie{margin-top:58px;border-top:2px solid var(--petroleo);padding-top:20px}
+.secciones-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.chips-titulo{font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--gris);margin-right:6px}
+.secciones-chips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;
+ background:var(--papel);border:1px solid var(--linea);color:var(--petroleo);text-decoration:none;
+ font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px;letter-spacing:.05em;
+ text-transform:uppercase;line-height:1}
+.secciones-chips a:hover,.secciones-chips a:active{background:var(--petroleo);color:#fff;border-color:var(--petroleo)}
+
+/* Vitrina: el título del bloque y «Ver sección» abren la página de la sección */
+.bloque-titulo::after{order:1;min-width:20px}
+.bloque-titulo>span a{text-decoration:none}
+.bloque-titulo>span a:hover{color:var(--petroleo-claro)}
+.ver-seccion{order:2;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;
+ padding:9px 15px;border:2px solid var(--petroleo);color:var(--petroleo);background:transparent;
+ text-decoration:none;font-family:Barlow,sans-serif;font-weight:700;font-size:12.5px;
+ letter-spacing:.1em;text-transform:uppercase;line-height:1;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+.ver-seccion:hover,.ver-seccion:active{background:var(--petroleo);color:#fff}
+.bloque-col .bloque-titulo{font-size:30px}
+.nav a.activa{background:var(--dorado);color:var(--tinta)}
+.nota-cierre{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:26px}
+.nota-cierre .volver-fin{margin-top:0}
+.nota-cierre .ver-seccion{margin-left:auto}
+
+/* Contacto */
+.contacto-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.contacto-card{background:var(--papel);border:1px solid var(--linea);
+ border-top:5px solid var(--dorado);padding:24px 26px 26px}
+.contacto-tag{margin:0 0 10px;font-weight:700;font-size:11.5px;letter-spacing:.15em;
+ text-transform:uppercase;color:var(--gris)}
+.contacto-dato{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;
+ color:var(--petroleo);text-decoration:underline;text-decoration-color:var(--dorado);
+ text-decoration-thickness:3px;text-underline-offset:5px;word-break:break-word;line-height:1.1}
+.contacto-card p:last-child{margin:14px 0 0;color:var(--gris)}
+@media (max-width:680px){
+ .pagina{padding-top:18px}
+ .pagina-cab{padding:20px 18px 24px;margin-bottom:28px}
+ .pagina-desc{font-size:16.5px}
+ .bloque-titulo{gap:12px;flex-wrap:wrap}
+ .bloque-titulo::after{display:none}
+ .bloque-col .bloque-titulo{font-size:28px}
+ .contacto-grid{grid-template-columns:1fr}
+ .nota-cierre .ver-seccion{margin-left:0}
+}
+
+/* Siguenos + compartir */
+.redes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.red{display:inline-flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-width:62px}
+.red .ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--petroleo);color:#fff;border:2px solid var(--dorado)}
+.red svg{width:22px;height:22px}
+a.red:hover .ico{background:var(--dorado);color:var(--petroleo)}
+.red.pronto{opacity:.55}
+.red.pronto .ico{border-style:dashed}
+.red small{font-size:9px;letter-spacing:.06em;opacity:.85;text-transform:none;font-weight:600}
+.pie-redes{margin-top:40px;padding:24px 26px;background:var(--petroleo-osc);border-top:4px solid var(--dorado);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.pie-redes h4{margin:0;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:28px;text-transform:uppercase;line-height:1.05}
+.pie-redes p{margin:6px 0 0;color:#9db8c7;font-size:14.5px;max-width:34em}
+.pie-redes .red{color:#c4d6e0}
+.pie-redes .red .ico{background:#123a4f}
+.compartir{margin:44px 0 6px;padding:22px 24px;background:var(--fondo-suave);border:1px solid var(--linea);border-top:5px solid var(--dorado)}
+.compartir h3{margin:0 0 6px;font-size:26px;text-transform:uppercase;color:var(--petroleo)}
+.compartir p{margin:0 0 16px;color:var(--gris);font-size:15.5px}
+.compartir p a{color:var(--petroleo);font-weight:700}
+.compartir-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.btn-red{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;background:var(--petroleo);color:#fff;text-decoration:none;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--petroleo);cursor:pointer;font-family:Barlow,sans-serif}
+.btn-red svg{width:17px;height:17px;flex:none}
+.btn-red:hover{background:var(--dorado);color:var(--tinta);border-color:var(--dorado)}
+.compartir .red{color:var(--petroleo)}
+.compartir-siguenos{border-top:1px solid var(--linea);padding-top:18px}
+.compartir-siguenos h4{margin:0 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+@media(max-width:680px){.pie-redes{padding:20px 18px}.compartir{padding:18px 16px}.red{min-width:56px}}
+</style>
+
+</head>
+<body>
+<header class="cabecera"><div class="cont cabecera-in">
+<a aria-label="NotiLatinos, ir a la portada" class="marca" href="/">
+<img alt="Logo oficial de NotiLatinos: letras NL blancas sobre fondo rojo, con una franja amarilla que dice Noticias Latinas" height="1600" src="/img/b1d642cade93.webp" width="1600"/>
+<span class="marca-txt"><span class="marca-nombre">Noti<span class="rojo">Latinos</span></span>
+<span class="marca-lema">Noticias para nuestra gente</span></span>
+</a>
+<nav aria-label="Secciones" class="nav"><a href="/">Portada</a><a href="/seccion/estados-unidos/">Estados Unidos</a><a href="/seccion/mexico/">México</a><a href="/seccion/venezuela/">Venezuela</a><a href="/seccion/cuba/">Cuba</a><a href="/seccion/nicaragua/">Nicaragua</a><a href="/seccion/canada/">Canadá</a><a href="/seccion/migracion/">Migración</a><a href="/seccion/politica/">Política</a><a href="/seccion/deportes/">Deportes</a><a href="/seccion/justicia/">Justicia</a><a class="activa" aria-current="page" href="/seccion/economia/">Economía</a><a href="/seccion/salud/">Salud</a><a href="/seccion/clima/">Clima</a><a href="/seccion/humor/">Humor</a></nav>
+</div></header>
+<main class="cont">
+<div class="pagina" id="pagina-economia"><div class="pagina-cab"><nav aria-label="Estás en" class="migas"><a href="/">← Portada</a><span aria-hidden="true">/</span><span class="miga-actual">Economía</span></nav><p class="pagina-kicker">Sección</p><h1 tabindex="-1">Economía</h1><p class="pagina-desc">Tasas, peso, remesas, petróleo e inflación: lo que le pasa a tu bolsillo en cada país.</p><p class="pagina-meta">5 notas · Domingo 20 de diciembre de 2026</p></div><h3 class="sub-seccion"><span>Hoy · Las 7 más resaltantes</span></h3><div class="fila-4"><article class="card"><a aria-label="Banxico cierra 2026 sin mover la tasa: se queda en 6,25 por ciento" class="card-img" href="/2026/12/20/banxico-cierra-2026-sin-mover-la-tasa-se-queda-en-6-25-por-ciento/"><img alt="Edificio del Banco de México en Ciudad de México con banderas y peatones en la avenida" loading="lazy" src="/img/c73d34891d5d.webp"/><span class="kicker">ECONOMÍA · MÉXICO</span></a><div class="card-body"><h3><a href="/2026/12/20/banxico-cierra-2026-sin-mover-la-tasa-se-queda-en-6-25-por-ciento/">Banxico cierra 2026 sin mover la tasa: se queda en 6,25 por ciento</a></h3><p class="card-bajada">La Junta votó 4 a 1 mantener el nivel, con Jonathan Heath pidiendo subir a 6,50 ante una inflación de 3,88 por ciento.</p><a class="btn" href="/2026/12/20/banxico-cierra-2026-sin-mover-la-tasa-se-queda-en-6-25-por-ciento/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card"><a aria-label="Remesas imparables: 53.255 millones de dólares llegaron a México en diez meses" class="card-img" href="/2026/12/20/remesas-imparables-53-255-millones-de-dolares-llegaron-a-mexico-en/"><img alt="Familia mexicana recibiendo una remesa en una sucursal bancaria con billetes y teléfono móvil" loading="lazy" src="/img/19131d379ad4.webp"/><span class="kicker">ECONOMÍA · REMESAS</span></a><div class="card-body"><h3><a href="/2026/12/20/remesas-imparables-53-255-millones-de-dolares-llegaron-a-mexico-en/">Remesas imparables: 53.255 millones de dólares llegaron a México en diez meses</a></h3><p class="card-bajada">Solo en octubre entraron 6.069 millones, 6,3 por ciento más que un año antes, con envío promedio de 426 dólares.</p><a class="btn" href="/2026/12/20/remesas-imparables-53-255-millones-de-dolares-llegaron-a-mexico-en/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card"><a aria-label="El FMI gira 900 millones a Argentina y perdona la meta fiscal" class="card-img" href="/2026/12/20/el-fmi-gira-900-millones-a-argentina-y-perdona-la-meta-fiscal/"><img alt="Billetes de dólares y pesos argentinos sobre una mesa con calculadora y gráficos económicos" loading="lazy" src="/img/7a3cb16f6d18.webp"/><span class="kicker">ECONOMÍA · ARGENTINA</span></a><div class="card-body"><h3><a href="/2026/12/20/el-fmi-gira-900-millones-a-argentina-y-perdona-la-meta-fiscal/">El FMI gira 900 millones a Argentina y perdona la meta fiscal</a></h3><p class="card-bajada">La tercera revisión del programa libera fondos para los vencimientos de enero, mientras el dólar oficial cerró en 1.650 pesos.</p><a class="btn" href="/2026/12/20/el-fmi-gira-900-millones-a-argentina-y-perdona-la-meta-fiscal/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card"><a aria-label="Wall Street cierra la semana en verde y sueña con el rally de Santa Claus" class="card-img" href="/2026/12/20/wall-street-cierra-la-semana-en-verde-y-suena-con-el-rally-de-santa/"><img alt="Pantallas de la Bolsa de Nueva York en verde con operadores celebrando en diciembre" loading="lazy" src="/img/d2deedcdb6cf.webp"/><span class="kicker">ECONOMÍA · MERCADOS</span></a><div class="card-body"><h3><a href="/2026/12/20/wall-street-cierra-la-semana-en-verde-y-suena-con-el-rally-de-santa/">Wall Street cierra la semana en verde y sueña con el rally de Santa Claus</a></h3><p class="card-bajada">El S&amp;P 500 subió 1,46 por ciento el viernes y el Nasdaq 1,92, en el mayor vencimiento de opciones de la historia.</p><a class="btn" href="/2026/12/20/wall-street-cierra-la-semana-en-verde-y-suena-con-el-rally-de-santa/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card"><a aria-label="Petróleo se dispara más de 5 por ciento y el oro pierde brillo" class="card-img" href="/2026/12/20/petroleo-se-dispara-mas-de-5-por-ciento-y-el-oro-pierde-brillo/"><img alt="Petrolero navegando al atardecer con torres de extracción y lingotes de oro en primer plano" loading="lazy" src="/img/017ed7d83969.webp"/><span class="kicker">ECONOMÍA · ENERGÍA Y METALES</span></a><div class="card-body"><h3><a href="/2026/12/20/petroleo-se-dispara-mas-de-5-por-ciento-y-el-oro-pierde-brillo/">Petróleo se dispara más de 5 por ciento y el oro pierde brillo</a></h3><p class="card-bajada">El Brent cerró cerca de 90 dólares por ataques a petroleros en el Golfo, mientras el oro cayó a unos 3.658 dólares la onza.</p><a class="btn" href="/2026/12/20/petroleo-se-dispara-mas-de-5-por-ciento-y-el-oro-pierde-brillo/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card"><a aria-label="La Fed aprieta y avisa: tasas altas también en 2027" class="card-img" href="/2026/12/20/la-fed-aprieta-y-avisa-tasas-altas-tambien-en-2027/"><img alt="Edificio de la Reserva Federal en Washington con banderas estadounidenses y cielo invernal" loading="lazy" src="/img/hoy-economia-peso.webp"/><span class="kicker">ECONOMÍA · ESTADOS UNIDOS</span></a><div class="card-body"><h3><a href="/2026/12/20/la-fed-aprieta-y-avisa-tasas-altas-tambien-en-2027/">La Fed aprieta y avisa: tasas altas también en 2027</a></h3><p class="card-bajada">Subió el rango a 4,00-4,25 por ciento por unanimidad y sus proyecciones apuntan a dos alzas más el próximo año.</p><a class="btn" href="/2026/12/20/la-fed-aprieta-y-avisa-tasas-altas-tambien-en-2027/">Leer la nota <span aria-hidden="true">→</span></a></div></article></div><div class="fila-3"><article class="card">
+<a aria-label="¡LA FED APRIETA OTRA VEZ! TASAS AL 4,25% CON INFLACIÓN DEL 3,7% Y EMPLEO ENFRIÁNDOSE" class="card-img" href="/2026/12/19/la-fed-aprieta-otra-vez-tasas-al-4-25-con-inflacion-del-3-7-y-empleo/"><img alt="Imagen ilustrativa de la nota" loading="lazy" src="/img/c73d34891d5d.webp"/><span class="kicker">Economía</span></a>
+<div class="card-body"><h3><a href="/2026/12/19/la-fed-aprieta-otra-vez-tasas-al-4-25-con-inflacion-del-3-7-y-empleo/">¡LA FED APRIETA OTRA VEZ! TASAS AL 4,25% CON INFLACIÓN DEL 3,7% Y EMPLEO ENFRIÁNDOSE</a></h3><p class="card-bajada">La Reserva Federal subió su tasa por segunda vez en el año y anticipa dos aumentos más en 2027: crédito caro por más tiempo para las familias.</p>
+<a class="btn" href="/2026/12/19/la-fed-aprieta-otra-vez-tasas-al-4-25-con-inflacion-del-3-7-y-empleo/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card">
+<a aria-label="¡EL PESO ROZA LOS 20 POR DÓLAR! BANXICO AGUANTA LA TASA EN 6,25% Y LAS REMESAS ROMPEN RÉCORD" class="card-img" href="/2026/12/19/el-peso-roza-los-20-por-dolar-banxico-aguanta-la-tasa-en-6-25-y-las/"><img alt="Imagen ilustrativa de la nota" loading="lazy" src="/img/19131d379ad4.webp"/><span class="kicker">Economía</span></a>
+<div class="card-body"><h3><a href="/2026/12/19/el-peso-roza-los-20-por-dolar-banxico-aguanta-la-tasa-en-6-25-y-las/">¡EL PESO ROZA LOS 20 POR DÓLAR! BANXICO AGUANTA LA TASA EN 6,25% Y LAS REMESAS ROMPEN RÉCORD</a></h3><p class="card-bajada">El Banco de México mantuvo su tasa pese a la inflación, el peso cerró la semana arriba de 20 por dólar y las remesas marcaron récord mensual.</p>
+<a class="btn" href="/2026/12/19/el-peso-roza-los-20-por-dolar-banxico-aguanta-la-tasa-en-6-25-y-las/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card">
+<a aria-label="¡PETRÓLEO ARRIBA, BOLSILLO ABAJO! VENEZUELA PRODUCE 1,247 MILLONES DE BARRILES PERO LA INFLACIÓN SIGUE EN 306,8%" class="card-img" href="/2026/12/19/petroleo-arriba-bolsillo-abajo-venezuela-produce-1-247-millones-de/"><img alt="Imagen ilustrativa de la nota" loading="lazy" src="/img/7a3cb16f6d18.webp"/><span class="kicker">Economía</span></a>
+<div class="card-body"><h3><a href="/2026/12/19/petroleo-arriba-bolsillo-abajo-venezuela-produce-1-247-millones-de/">¡PETRÓLEO ARRIBA, BOLSILLO ABAJO! VENEZUELA PRODUCE 1,247 MILLONES DE BARRILES PERO LA INFLACIÓN SIGUE EN 306,8%</a></h3><p class="card-bajada">La apertura petrolera avanza con 87 acuerdos firmados, pero la inflación de tres dígitos y el dólar disparado siguen golpeando el ingreso de los venezolanos.</p>
+<a class="btn" href="/2026/12/19/petroleo-arriba-bolsillo-abajo-venezuela-produce-1-247-millones-de/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card">
+<a aria-label="¡CUBA ADMITE EL DESPLOME! EL PIB CAERÁ CERCA DEL 12% EN 2026 Y LA INFLACIÓN ROZA EL 40%" class="card-img" href="/2026/12/19/cuba-admite-el-desplome-el-pib-caera-cerca-del-12-en-2026-y-la/"><img alt="Imagen ilustrativa de la nota" loading="lazy" src="/img/d2deedcdb6cf.webp"/><span class="kicker">Economía</span></a>
+<div class="card-body"><h3><a href="/2026/12/19/cuba-admite-el-desplome-el-pib-caera-cerca-del-12-en-2026-y-la/">¡CUBA ADMITE EL DESPLOME! EL PIB CAERÁ CERCA DEL 12% EN 2026 Y LA INFLACIÓN ROZA EL 40%</a></h3><p class="card-bajada">El propio ministro de Economía reconoció ante la Asamblea Nacional la magnitud de la crisis: turismo al 30% de lo previsto y apagones que no ceden.</p>
+<a class="btn" href="/2026/12/19/cuba-admite-el-desplome-el-pib-caera-cerca-del-12-en-2026-y-la/">Leer la nota <span aria-hidden="true">→</span></a></div></article><article class="card">
+<a aria-label="¡CANADÁ TAMBIÉN APRIETA! SEGUNDA SUBIDA SEGUIDA DE TASAS, AL 2,75%, CON INFLACIÓN DEL 3,1%" class="card-img" href="/2026/12/19/canada-tambien-aprieta-segunda-subida-seguida-de-tasas-al-2-75-con/"><img alt="Imagen ilustrativa de la nota" loading="lazy" src="/img/017ed7d83969.webp"/><span class="kicker">Economía</span></a>
+<div class="card-body"><h3><a href="/2026/12/19/canada-tambien-aprieta-segunda-subida-seguida-de-tasas-al-2-75-con/">¡CANADÁ TAMBIÉN APRIETA! SEGUNDA SUBIDA SEGUIDA DE TASAS, AL 2,75%, CON INFLACIÓN DEL 3,1%</a></h3><p class="card-bajada">El Banco de Canadá encadenó su segunda alza consecutiva y dejó la próxima decisión para el 27 de enero de 2027, con hipotecas todavía caras.</p>
+<a class="btn" href="/2026/12/19/canada-tambien-aprieta-segunda-subida-seguida-de-tasas-al-2-75-con/">Leer la nota <span aria-hidden="true">→</span></a></div></article></div><div class="pagina-pie"><a class="volver" href="/"><span aria-hidden="true">←</span> Volver a la portada</a><nav aria-label="Otras secciones del periódico" class="secciones-chips"><span class="chips-titulo">Sigue leyendo</span><a href="/seccion/lo-ultimo/">Lo último</a><a href="/seccion/estados-unidos/">Estados Unidos</a><a href="/seccion/mexico/">México</a><a href="/seccion/venezuela/">Venezuela</a><a href="/seccion/cuba/">Cuba</a><a href="/seccion/nicaragua/">Nicaragua</a><a href="/seccion/canada/">Canadá</a><a href="/seccion/migracion/">Migración</a><a href="/seccion/politica/">Política</a><a href="/seccion/deportes/">Deportes</a><a href="/seccion/justicia/">Justicia</a><a href="/seccion/salud/">Salud</a><a href="/seccion/clima/">Clima</a><a href="/seccion/humor/">Humor / Sátira</a></nav></div></div>
+</main>
+<footer><div class="cont">
+<div class="pie-grid">
+<div>
+<div class="pie-marca"><img alt="" height="1600" loading="lazy" src="/img/b1d642cade93.webp" width="1600"/>
+<span class="marca-nombre">Noti<span class="rojo">Latinos</span></span></div>
+<p class="pie-lema">Política y migración,<br/>en nuestro idioma</p>
+</div>
+<div class="pie-col"><h4>Secciones</h4>
+<a href="/seccion/estados-unidos/">Estados Unidos</a><a href="/seccion/mexico/">México</a><a href="/seccion/venezuela/">Venezuela</a><a href="/seccion/cuba/">Cuba</a><a href="/seccion/nicaragua/">Nicaragua</a><a href="/seccion/canada/">Canadá</a>
+</div>
+<div class="pie-col"><h4>El periódico</h4>
+<a href="/">Portada</a><a href="/seccion/lo-ultimo/">Lo último</a><a href="/seccion/migracion/">Migración</a><a href="/seccion/politica/">Política</a><a href="/seccion/deportes/">Deportes</a><a href="/seccion/justicia/">Justicia</a><a href="/seccion/economia/">Economía</a><a href="/seccion/salud/">Salud</a><a href="/seccion/clima/">Clima</a><a href="/seccion/humor/">Humor</a>
+<a href="/contacto/">Contacto</a></div>
+<div class="pie-col"><h4>Contacto</h4>
+<a class="pie-mail" href="mailto:info@notilatinos.com">info@notilatinos.com</a>
+<a class="pie-tel" href="tel:+19362742673">936-274-2673</a>
+<p class="pie-nota">¿Tienes una noticia o un caso que el periódico debe contar? Escríbenos.</p>
+</div>
+</div>
+<div class="pie-redes"><div><h4>Síguenos en todas las plataformas</h4><p>Los titulares del día, los videos y las alertas de última hora de NotiLatinos, donde ya pasas el tiempo. Ya estamos en YouTube, Facebook, Instagram y Threads (@notilatinos), TikTok (@notilatinosnews) y WhatsApp — y todo lo que publicamos lleva de vuelta al periódico: <a href="https://www.notilatinos.com" rel="noopener" style="color:var(--dorado);font-weight:700" target="_blank">www.notilatinos.com</a>.</p></div><div class="redes"><a aria-label="NotiLatinos en YouTube, @NotiLatinos" class="red" href="https://www.youtube.com/@NotiLatinos" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.2 12a29 29 0 0 0 .3 4.8 2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22.8 12a29 29 0 0 0-.3-4.8ZM9.8 15.5v-7L15.7 12z"></path></svg></span>YouTube</a><a aria-label="NotiLatinos en Facebook" class="red" href="https://www.facebook.com/NotiLatinos" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.7-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4v3.2h2.8V22z"></path></svg></span>Facebook</a><a aria-label="NotiLatinos en Instagram, @notilatinos" class="red" href="https://www.instagram.com/notilatinos/" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.3" cy="6.7" fill="currentColor" r="1.2" stroke="none"></circle></svg></span>Instagram</a><a aria-label="NotiLatinos en Threads, @notilatinos" class="red" href="https://www.threads.com/@notilatinos" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M15.9 6.2c-1-1.3-2.5-2-4.4-1.8C8.2 4.7 6.2 7.8 6.6 12c.4 3.9 2.7 6.3 5.7 6.1 2.3-.1 4-1.6 4.4-3.7.3-1.8-.5-3.3-2-3.9-1.2-.5-2.7-.2-3.7.8"></path><path d="M10.2 14.6c1.5.6 3.2.3 4.4-.8 1.5-1.4 1.7-4.1.6-6.4C14 4.8 11.4 3.2 8.7 3.7 5.6 4.2 3.6 7.1 4 11.2c.3 3.2 1.9 5.9 4.6 7"></path><path d="M17.2 5.4c1.9 1.3 2.9 3.7 2.7 6.6-.2 3.8-2.3 6.5-5.7 7.3-1.4.3-2.9.2-4.2-.3"></path></svg></span>Threads</a><a aria-label="NotiLatinos en TikTok, @notilatinosnews" class="red" href="https://www.tiktok.com/@notilatinosnews" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M16.6 3c.4 2.2 1.8 3.7 4 4v3c-1.5 0-2.9-.5-4-1.3v6.5a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.8 2.8 0 1 0 1.9 2.7V3z"></path></svg></span>TikTok</a><a aria-label="Escríbele a NotiLatinos por WhatsApp" class="red" href="https://wa.me/19362742673" rel="noopener" target="_blank"><span class="ico"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"></path></svg></span>WhatsApp</a></div></div>
+<div class="pie-legal"><span>NotiLatinos · Noticias Latinas</span><span>Información general, no asesoría legal para su caso</span></div>
+</div></footer>
+<script>
+(function(){
+  var inp=document.getElementById('busca'), caja=document.getElementById('busca-res');
+  if(!inp||!caja) return;
+  var NOTAS=null;
+  function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function cargar(cb){ if(NOTAS) return cb();
+    fetch('/buscar.json').then(function(r){return r.json();}).then(function(d){NOTAS=d;cb();}).catch(function(){}); }
+  function esc(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  inp.addEventListener('input',function(){
+    var q=norm(inp.value.trim());
+    if(q.length<2){caja.hidden=true;caja.innerHTML='';return;}
+    cargar(function(){
+      var res=NOTAS.filter(function(n){return norm(n.t+' '+n.k).indexOf(q)>-1;}).slice(0,8);
+      caja.innerHTML=res.length?res.map(function(n){
+        return '<a href="'+n.u+'"><span class="k">'+esc(n.k)+' · '+esc(n.f)+'</span><span class="t">'+esc(n.t)+'</span></a>';
+      }).join(''):'<div class="busca-vacio">Sin resultados para esa búsqueda.</div>';
+      caja.hidden=false;
+    });
+  });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.buscador')) caja.hidden=true;
+    var b=e.target.closest&&e.target.closest('.card-bajada');
+    if(b){var t=b.closest('.card'),a=t&&t.querySelector('a.btn'); if(a) location.href=a.getAttribute('href');}
+  });
+})();
+</script>
+<script>
+(function(){
+  var ICO={"yt": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.2 12a29 29 0 0 0 .3 4.8 2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22.8 12a29 29 0 0 0-.3-4.8ZM9.8 15.5v-7L15.7 12z\"/></svg>", "fb": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.7-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4v3.2h2.8V22z\"/></svg>", "ig": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4.2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/></svg>", "th": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M15.9 6.2c-1-1.3-2.5-2-4.4-1.8C8.2 4.7 6.2 7.8 6.6 12c.4 3.9 2.7 6.3 5.7 6.1 2.3-.1 4-1.6 4.4-3.7.3-1.8-.5-3.3-2-3.9-1.2-.5-2.7-.2-3.7.8\"/><path d=\"M10.2 14.6c1.5.6 3.2.3 4.4-.8 1.5-1.4 1.7-4.1.6-6.4C14 4.8 11.4 3.2 8.7 3.7 5.6 4.2 3.6 7.1 4 11.2c.3 3.2 1.9 5.9 4.6 7\"/><path d=\"M17.2 5.4c1.9 1.3 2.9 3.7 2.7 6.6-.2 3.8-2.3 6.5-5.7 7.3-1.4.3-2.9.2-4.2-.3\"/></svg>", "tt": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16.6 3c.4 2.2 1.8 3.7 4 4v3c-1.5 0-2.9-.5-4-1.3v6.5a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.8 2.8 0 1 0 1.9 2.7V3z\"/></svg>", "wa": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M17.8 3h3l-6.7 7.6L22 21h-6.2l-4.8-6.3L5.4 21h-3l7.1-8.1L2 3h6.3l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z\"/></svg>"}, REDES="<div class=\"redes\"><a class=\"red\" href=\"https://www.youtube.com/@NotiLatinos\" target=\"_blank\" rel=\"noopener\" aria-label=\"NotiLatinos en YouTube, @NotiLatinos\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.2 12a29 29 0 0 0 .3 4.8 2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22.8 12a29 29 0 0 0-.3-4.8ZM9.8 15.5v-7L15.7 12z\"/></svg></span>YouTube</a><a class=\"red\" href=\"https://www.facebook.com/NotiLatinos\" target=\"_blank\" rel=\"noopener\" aria-label=\"NotiLatinos en Facebook\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.7-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4v3.2h2.8V22z\"/></svg></span>Facebook</a><a class=\"red\" href=\"https://www.instagram.com/notilatinos/\" target=\"_blank\" rel=\"noopener\" aria-label=\"NotiLatinos en Instagram, @notilatinos\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4.2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/></svg></span>Instagram</a><a class=\"red\" href=\"https://www.threads.com/@notilatinos\" target=\"_blank\" rel=\"noopener\" aria-label=\"NotiLatinos en Threads, @notilatinos\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M15.9 6.2c-1-1.3-2.5-2-4.4-1.8C8.2 4.7 6.2 7.8 6.6 12c.4 3.9 2.7 6.3 5.7 6.1 2.3-.1 4-1.6 4.4-3.7.3-1.8-.5-3.3-2-3.9-1.2-.5-2.7-.2-3.7.8\"/><path d=\"M10.2 14.6c1.5.6 3.2.3 4.4-.8 1.5-1.4 1.7-4.1.6-6.4C14 4.8 11.4 3.2 8.7 3.7 5.6 4.2 3.6 7.1 4 11.2c.3 3.2 1.9 5.9 4.6 7\"/><path d=\"M17.2 5.4c1.9 1.3 2.9 3.7 2.7 6.6-.2 3.8-2.3 6.5-5.7 7.3-1.4.3-2.9.2-4.2-.3\"/></svg></span>Threads</a><a class=\"red\" href=\"https://www.tiktok.com/@notilatinosnews\" target=\"_blank\" rel=\"noopener\" aria-label=\"NotiLatinos en TikTok, @notilatinosnews\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16.6 3c.4 2.2 1.8 3.7 4 4v3c-1.5 0-2.9-.5-4-1.3v6.5a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.8 2.8 0 1 0 1.9 2.7V3z\"/></svg></span>TikTok</a><a class=\"red\" href=\"https://wa.me/19362742673\" target=\"_blank\" rel=\"noopener\" aria-label=\"Escríbele a NotiLatinos por WhatsApp\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z\"/></svg></span>WhatsApp</a></div>";
+  document.querySelectorAll('article.nota').forEach(function(nota){
+    var slug=(nota.id||'').replace(/^vista-/,'');
+    var h1=nota.querySelector('h1'); if(!slug||!h1) return;
+    var titulo=h1.textContent.trim();
+    var url=(document.querySelector('link[rel=canonical]')||{}).href||location.href;
+    var e=encodeURIComponent;
+    var d=document.createElement('section'); d.className='compartir';
+    d.setAttribute('aria-label','Comparte esta noticia y sigue a NotiLatinos');
+    d.innerHTML='<h3>Comparte esta noticia</h3>'
+      +'<p>Mándasela a tu familia y a tus grupos: cada publicación lleva el enlace del periódico. Léela completa en <a href="'+url+'" target="_blank" rel="noopener">www.notilatinos.com</a> y sigue la portada en <a href="https://www.notilatinos.com" target="_blank" rel="noopener">https://www.notilatinos.com</a></p>'
+      +'<div class="compartir-btns">'
+      +'<a class="btn-red" target="_blank" rel="noopener" href="https://wa.me/?text='+e(titulo+' — '+url)+'">'+ICO.wa+'WhatsApp</a>'
+      +'<a class="btn-red" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+e(url)+'">'+ICO.fb+'Facebook</a>'
+      +'<a class="btn-red" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+e(titulo)+'&url='+e(url)+'">'+ICO.x+'X</a>'
+      +'<button type="button" class="btn-red copiar">Copiar enlace</button></div>'
+      +'<div class="compartir-siguenos"><h4>Síguenos en todas las plataformas</h4>'+REDES+'</div>';
+    var btn=d.querySelector('.copiar');
+    btn.addEventListener('click',function(){
+      function ok(){btn.textContent='¡Enlace copiado!';setTimeout(function(){btn.textContent='Copiar enlace';},2200);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){btn.textContent=url;});}
+      else{btn.textContent=url;}
+    });
+    var destino=nota.querySelector('.siguiente')||nota.querySelector('.nota-cierre');
+    if(destino) destino.parentNode.insertBefore(d,destino);
+    else (nota.querySelector('.nota-inner')||nota).appendChild(d);
+  });
+})();
+</script>
+
+</body>
+</html>

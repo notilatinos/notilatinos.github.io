@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.notilatinos.com/sitemap.xml
+Sitemap: https://www.notilatinos.com/news-sitemap.xml
