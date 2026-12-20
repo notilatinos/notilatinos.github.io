@@ -222,6 +222,8 @@ def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
 {fuentes}
 {estilo}
 {extra_head}{ld_txt}
+<meta name="google-adsense-account" content="ca-pub-6519720945456031">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6519720945456031" crossorigin="anonymous"></script>
 </head>
 <body>
 {cab}
@@ -408,6 +410,7 @@ def main():
              "<description>Noticias para la comunidad latina en Estados Unidos.</description>"
              + "".join(items) + "</channel></rss>")
     escribir("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {DOM}/sitemap.xml\nSitemap: {DOM}/news-sitemap.xml\n")
+    escribir("ads.txt", "google.com, pub-6519720945456031, DIRECT, f08c47fec0942fa0\n")
     escribir("CNAME", "www.notilatinos.com\n")
     escribir(".nojekyll", "")
     print(f"Listo: {len(notas)} notas, {len(eds)} ediciones, portada del {hoy}.")
