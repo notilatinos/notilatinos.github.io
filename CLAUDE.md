@@ -30,6 +30,44 @@ Escribe todo en español.
 8. `git add -A && git commit -m "Edición <fecha>" && git -c push.negotiate=true push origin HEAD:main`
    (autor: NotiLatinos <info@notilatinos.com>).
 
+## Qué cubre el periódico
+
+- **El centro es la inmigración.** Primero lo migratorio, siempre.
+- **Cortes:** cada decisión nueva de la Corte Suprema, de las Cortes de Apelaciones de los 13
+  circuitos (1.º al 11.º, D.C. y Federal) y de tribunales de distrito con alcance nacional que
+  toque inmigración o a la comunidad latina lleva su propia nota (titular + nota de prensa),
+  con número de caso, tribunal, fecha y enlace a la opinión o la orden cuando exista.
+  Fuentes: supremecourt.gov, los sitios de cada circuito (ca1…ca11, cadc, cafc .uscourts.gov),
+  CourtListener, justia, Reuters, AP, Law360, Bloomberg Law.
+- **Análisis educativo migratorio:** cada nota de inmigración y de cortes termina con una
+  sección "¿Cómo afecta a los inmigrantes?" (3–5 frases): qué cambió, a quién toca, qué fechas
+  importan y qué NO cambia. Usa el skill `experto-inmigracion` como base. Es educativo y general:
+  sin decirle a nadie qué hacer en su caso; cierra con
+  "Información general, no asesoría legal para su caso."
+- **Deportes** (siempre activos): resultados y lo más importante de MLB, NFL, NBA, fútbol
+  (Liga MX, MLS, ligas europeas, selecciones), béisbol del Caribe (LVBP, LIDOM, Puerto Rico,
+  México) y boxeo. Notas cortas con marcador verificado.
+- **Clima** (siempre activo): un post de análisis del tiempo para EE. UU. y la región, con
+  alertas del Servicio Meteorológico Nacional (weather.gov) y de los servicios de cada país.
+- **Titular de la mañana:** la edición de la mañana abre con un titular principal del día.
+
+## Horario
+
+- **Edición de la mañana:** en línea a las 3:45 a. m. hora del Este (Florida).
+- **Actualizaciones cada 2 horas:** se revisan noticias de última hora, fallos nuevos, deportes
+  y clima. Lo nuevo se agrega como nota; si una noticia cambia, se actualiza la nota existente
+  (agregando "Actualización <hora> ET:" al principio del cuerpo) en la edición de hoy, sin crear
+  un archivo de edición nuevo. Si no hay nada nuevo y verificado, no se publica nada.
+
+## Segmento educativo en video (cada mañana)
+
+Con la nota migratoria más importante del día, escribe un guion de 45–60 segundos ("Segmento
+educativo migratorio de NotiLatinos"): qué pasó, cómo afecta a los inmigrantes, qué no cambia, y
+cierre "Información general, no asesoría legal. Más en notilatinos.com". Genera la voz y un video
+vertical 9:16 (higgsfield) con imágenes hiperrealistas genéricas y subtítulos, sin personas reales
+identificables ni presentadores que imiten a alguien real. NO lo publiques en ninguna red: guárdalo
+y envíaselo al usuario (guion + enlace del video) para que lo apruebe.
+
 ## Reglas editoriales (obligatorias)
 
 - **Nada inventado.** Cada dato, cifra, cita y nombre sale de una fuente real consultada hoy.
@@ -38,11 +76,15 @@ Escribe todo en español.
   la fuente ("según CNN", "informó AP"). Combinar al menos dos fuentes cuando se pueda.
 - **Titulares:** fuertes y claros, pero no todos con "¡...!" ni en mayúsculas sostenidas: como
   mucho 2 o 3 por edición. Nunca prometer en el titular algo que la nota no dice.
-- **Imágenes:** nunca fotos falsas que parezcan reales de un hecho o de una persona real.
-  Preferir fotos de dominio público (gobierno de EE. UU., Wikimedia Commons con licencia libre) con
-  crédito exacto. Si se usa una ilustración generada, que sea claramente ilustración, sin personas
-  reales identificables, y con el crédito "Imagen ilustrativa generada por NotiLatinos." Si no hay
-  imagen adecuada, reutilizar una ilustración genérica de la sección ya existente en `img/`.
+- **Imágenes: hiperrealistas, generadas (higgsfield), con estos límites.** Escenas genéricas y
+  verosímiles que acompañan el tema (fachada de una corte federal, una familia anónima con papeles,
+  un estadio, un cielo de tormenta, una oficina de USCIS genérica). NUNCA personas reales
+  identificables (políticos, jueces, deportistas, acusados), nunca logotipos reales, y nunca una
+  imagen presentada como foto del hecho concreto (no "la redada de ayer", sino "una escena
+  ilustrativa"). Siempre con el crédito "Imagen ilustrativa generada por NotiLatinos." en el
+  `figcaption`. Si hay una foto real de dominio público adecuada (gobierno de EE. UU., Wikimedia
+  Commons con licencia libre), se puede usar con su crédito exacto. Si no se puede generar,
+  reutilizar una imagen genérica de la sección ya existente en `img/`.
 - No mencionar ni promocionar a abogados, despachos o servicios dentro de las noticias.
 - Temas de salud, legales o de dinero: información general, sin recomendaciones personales.
 - Nada difamatorio: acusaciones solo como "acusado de" / "según la fiscalía", nunca como hecho.
