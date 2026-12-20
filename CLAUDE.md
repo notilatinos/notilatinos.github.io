@@ -65,10 +65,19 @@ Escribe todo en español.
 
 Con la nota migratoria más importante del día, escribe un guion de 45–60 segundos ("Segmento
 educativo migratorio de NotiLatinos"): qué pasó, cómo afecta a los inmigrantes, qué no cambia, y
-cierre "Información general, no asesoría legal. Más en notilatinos.com". Genera la voz y un video
-vertical 9:16 (higgsfield) con imágenes hiperrealistas genéricas y subtítulos, sin personas reales
-identificables ni presentadores que imiten a alguien real. NO lo publiques en ninguna red: guárdalo
-y envíaselo al usuario (guion + enlace del video) para que lo apruebe.
+cierre "Información general, no asesoría legal. Más en notilatinos.com". En la voz, escribe las
+cifras y las direcciones como se dicen ("seiscientas mil", "notilatinos punto com").
+
+Cómo hacerlo (Composio, se paga del saldo de Composio del usuario; ~$0.06 por video):
+1. Voz: COMPOSIO_SEARCH_TOOLS y luego COMPOSIO_MULTI_EXECUTE_TOOL con `ELEVENLABS_TEXT_TO_SPEECH`,
+   `voice_id` "pNInz6obpgDQGcFmaJgB", `model_id` "eleven_multilingual_v2", `output_format`
+   "mp3_44100_128". Descarga el mp3 del `s3url` (dominio *.r2.cloudflarestorage.com) con curl.
+2. Mide las pausas (`ffmpeg -af silencedetect=noise=-35dB:d=0.35`) y arma `guion.json` con 6–8
+   escenas (img, etiqueta, texto en pantalla, seg) alineadas con las frases; usa imágenes de `img/`
+   o generadas para el segmento (hiperrealistas, sin personas reales identificables).
+3. `python3 herramientas/video.py guion.json voz.mp3 "Segmento educativo <tema> <fecha>.mp4"`.
+4. NO lo publiques en ninguna red ni en el repositorio: envíaselo al usuario con SendUserFile
+   (video + guion) para que lo apruebe.
 
 ## Reglas editoriales (obligatorias)
 
@@ -78,7 +87,8 @@ y envíaselo al usuario (guion + enlace del video) para que lo apruebe.
   la fuente ("según CNN", "informó AP"). Combinar al menos dos fuentes cuando se pueda.
 - **Titulares:** fuertes y claros, pero no todos con "¡...!" ni en mayúsculas sostenidas: como
   mucho 2 o 3 por edición. Nunca prometer en el titular algo que la nota no dice.
-- **Imágenes: hiperrealistas, generadas (higgsfield), con estos límites.** Escenas genéricas y
+- **Imágenes: hiperrealistas, generadas con Composio (`GEMINI_GENERATE_IMAGE`, ~$0.034 c/u;
+  o `FAL_AI_SUBMIT_ASYNC_JOB`), descargadas del `s3url` y convertidas a .webp, con estos límites.** Escenas genéricas y
   verosímiles que acompañan el tema (fachada de una corte federal, una familia anónima con papeles,
   un estadio, un cielo de tormenta, una oficina de USCIS genérica). NUNCA personas reales
   identificables (políticos, jueces, deportistas, acusados), nunca logotipos reales, y nunca una
