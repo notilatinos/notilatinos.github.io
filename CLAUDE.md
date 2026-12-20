@@ -107,6 +107,23 @@ plataformas puedan bajar el video, guárdalo en `videos/AAAA-MM-DD/<slug>.mp4` d
 repositorio, corre build.py y sube a main (sale en https://www.notilatinos.com/videos/AAAA-MM-DD/<slug>.mp4) o usa el archivo de Composio.
 Si varias notas salen a la vez, programa las publicaciones cada 30 minutos.
 
+**Historias (después de la aprobación):** publica también cada video aprobado como historia:
+- Instagram: `INSTAGRAM_POST_IG_USER_MEDIA` con `media_type` "STORIES" y `video_file` (s3key de
+  `upload_local_file` en el workbench), luego `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH`
+  (ig_user_id 29210372591991610). **Máximo 4 historias por ejecución** y una pausa de 1–2 minutos
+  entre cada una: si se publica demasiado rápido Instagram bloquea la cuenta con una verificación
+  ("checkpoint"). Si aparece ese error, detente y avísale al usuario que entre a instagram.com.
+- Facebook: historia de foto con la imagen de la nota (`FACEBOOK_PUBLISH_PAGE_PHOTO_STORY`) si
+  se puede subir la foto; si falla, avísale.
+- TikTok y YouTube no permiten historias por API.
+
+## Reporte al teléfono cada 2 horas
+
+Cada actualización termina SIEMPRE con un reporte al usuario por SendUserMessage (aunque no haya
+nada nuevo), corto y por secciones: qué se publicó en el sitio en las últimas 2 horas (titular +
+enlace), qué se subió a cada red y a las historias, qué videos esperan su aprobación, y cualquier
+problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
+
 ## Reglas editoriales (obligatorias)
 
 - **Nada inventado.** Cada dato, cifra, cita y nombre sale de una fuente real consultada hoy.
