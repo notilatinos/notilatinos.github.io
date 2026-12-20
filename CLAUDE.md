@@ -54,8 +54,10 @@ Escribe todo en español.
 ## Horario
 
 - **Edición de la mañana:** en línea a las 3:45 a. m. hora del Este (Florida).
-- **Actualizaciones cada 2 horas:** se revisan noticias de última hora, fallos nuevos, deportes
-  y clima. Lo nuevo se agrega como nota; si una noticia cambia, se actualiza la nota existente
+- **Actualizaciones cada 2 horas:** cubren TODAS las secciones, no solo inmigración: última hora,
+  inmigración, política, sociedad, educación, sucesos, justicia y fallos nuevos, economía, salud,
+  deportes, clima, y las noticias de EE. UU., México, Venezuela, Cuba, Nicaragua, Canadá y el
+  resto de Latinoamérica. Lo nuevo se agrega como nota; si una noticia cambia, se actualiza la nota existente
   (agregando "Actualización <hora> ET:" al principio del cuerpo) en la edición de hoy, sin crear
   un archivo de edición nuevo. Si no hay nada nuevo y verificado, no se publica nada.
 
