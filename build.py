@@ -141,6 +141,14 @@ def plantilla(soup, mapa):
     pie = s.find("footer")
     for n in (cab, pie):
         reescribir(n, mapa)
+    legales = s.new_tag("nav", attrs={"class": "pie-paginas", "aria-label": "El periódico",
+                                     "style": "text-align:center;padding:14px 10px;font-size:15px"})
+    for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
+                                     ("/contacto/", "Contacto"), ("/privacidad/", "Política de privacidad"),
+                                     ("/terminos/", "Términos de uso")]):
+        if i: legales.append(" · ")
+        a = s.new_tag("a", href=ruta); a.string = txt; legales.append(a)
+    pie.append(legales)
     scripts = [x.string or "" for x in s.find_all("script")]
     comparte = next((x for x in scripts if "compartir" in x and "ICO" in x), "")
     comparte = comparte.replace("'https://www.notilatinos.com/#/nota/'+slug",
@@ -322,6 +330,20 @@ def main():
                  pagina(tpl, titulo=f"{h1} — NotiLatinos", desc=d, canon=f"{DOM}/{ruta}",
                         cuerpo=str(p), activa=f"/{ruta}"))
 
+    # --- páginas fijas (paginas/*.html: primera línea = título)
+    fijas = []
+    for f in sorted(glob.glob(os.path.join(RAIZ, "paginas", "*.html"))):
+        nombre = os.path.basename(f)[:-5]
+        titulo, cuerpo = open(f, encoding="utf-8").read().split("\n", 1)
+        html_p = ('<div class="pagina"><div class="pagina-cab"><nav class="migas" aria-label="Estás en">'
+                  '<a href="/">← Portada</a></nav><p class="pagina-kicker">El periódico</p>'
+                  f'<h1>{html.escape(titulo.strip())}</h1></div><div class="cuerpo pagina-texto" '
+                  f'style="max-width:760px;margin:0 auto 40px;padding:0 16px">{cuerpo}</div></div>')
+        escribir(f"{nombre}/index.html", pagina(tpl, titulo=f"{titulo.strip()} — NotiLatinos",
+                 desc=f"{titulo.strip()} de NotiLatinos, periódico digital para la comunidad latina en EE. UU.",
+                 canon=f"{DOM}/{nombre}/", cuerpo=html_p))
+        fijas.append(f"{nombre}/")
+
     # --- ediciones anteriores: /edicion/AAAA-MM-DD/ y /ayer/
     archivo = []
     for (f, s), m in zip(eds[:-1], mapas[:-1]):
@@ -348,6 +370,7 @@ def main():
     urls = [(DOM + "/", hoy)]
     urls += [(f"{DOM}/{('contacto/' if pg['id']=='pagina-contacto' else 'seccion/'+pg['id'][7:]+'/')}", hoy)
              for pg in s_hoy.select("div.pagina[id^=pagina-]")]
+    urls += [(f"{DOM}/{r}", hoy) for r in fijas]
     urls += [(f"{DOM}/{r}", f.isoformat()) for f, r in archivo]
     urls += [(DOM + n["url"], n["fecha"].isoformat()) for n in notas_ord]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
