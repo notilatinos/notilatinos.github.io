@@ -145,3 +145,17 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
 - No mencionar ni promocionar a abogados, despachos o servicios dentro de las noticias.
 - Temas de salud, legales o de dinero: información general, sin recomendaciones personales.
 - Nada difamatorio: acusaciones solo como "acusado de" / "según la fiscalía", nunca como hecho.
+
+## App y suscripción (notilatinos.com/app)
+
+- La app es instalable (PWA): `app/pagina.html`, íconos en `app/`, y build.py genera `manifest.webmanifest`,
+  `sw.js`, `destacadas.json` (las 12 primeras notas de la portada) y `/app/`.
+- Los canales se configuran en `suscripcion.json` (si un campo está vacío, la página dice "muy pronto"):
+  `onesignal_app_id` (notificaciones), `correo_form_url` (formulario de Brevo), `whatsapp_canal_url`,
+  `premium_precio` y `premium_pago_url` (enlace de pago de Stripe). No guardes claves secretas ahí.
+- Cuando `onesignal_app_id` exista y la conexión de OneSignal esté activa en Composio, cada edición de la
+  mañana y cada actualización con una nota destacada nueva envía UNA notificación
+  (`ONESIGNAL_REST_API_CREATE_NOTIFICATION`, segmento "Subscribed Users", título = titular, url = enlace
+  exacto de la nota). Máximo 4 notificaciones al día, nunca entre 10 p. m. y 6 a. m. ET.
+- Cuando Brevo esté conectado, la edición de la mañana manda el boletín "Destacadas de NotiLatinos" a la
+  lista de suscriptores con los titulares y enlaces de `destacadas.json`.

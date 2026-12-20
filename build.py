@@ -144,7 +144,7 @@ def plantilla(soup, mapa):
     legales = s.new_tag("nav", attrs={"class": "pie-paginas", "aria-label": "El periódico",
                                      "style": "text-align:center;padding:14px 10px;font-size:15px"})
     for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
-                                     ("/contacto/", "Contacto"), ("/privacidad/", "Política de privacidad"),
+                                     ("/app/", "📲 App y suscripción"), ("/contacto/", "Contacto"), ("/privacidad/", "Política de privacidad"),
                                      ("/terminos/", "Términos de uso")]):
         if i: legales.append(" · ")
         a = s.new_tag("a", href=ruta); a.string = txt; legales.append(a)
@@ -185,6 +185,132 @@ BUSCADOR_JS = """
 """
 
 
+
+# ---------------- App instalable (PWA) y suscripción ----------------
+def cfg_app():
+    try:
+        return json.load(open(os.path.join(RAIZ, "suscripcion.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+
+def app_head(c):
+    h = ('<link rel="manifest" href="/manifest.webmanifest">\n'
+         '<meta name="theme-color" content="#e70300">\n'
+         '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+         '<meta name="mobile-web-app-capable" content="yes">\n'
+         '<meta name="apple-mobile-web-app-title" content="NotiLatinos">\n'
+         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
+         '<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">\n')
+    if c.get("onesignal_app_id"):
+        h += ('<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>\n'
+              '<script>window.OneSignalDeferred=window.OneSignalDeferred||[];'
+              'OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:%s,'
+              'serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"},allowLocalhostAsSecureOrigin:true});});</script>\n'
+              ) % json.dumps(c["onesignal_app_id"])
+    else:
+        h += ("<script>if('serviceWorker' in navigator){addEventListener('load',function(){"
+              "navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>\n")
+    return h
+
+APP_JS = r"""
+(function(){
+  var esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var $=function(i){return document.getElementById(i)};
+  if(instalada){$('app-ya').hidden=false;$('app-android').hidden=true;}
+  else if(esIOS){$('app-iphone').hidden=false;$('app-android').hidden=true;}
+  var aviso=null,b=$('btn-instalar');
+  b.hidden=true;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();aviso=e;b.hidden=false;$('app-android-manual').hidden=true;});
+  b.addEventListener('click',async function(){if(!aviso)return;aviso.prompt();await aviso.userChoice;aviso=null;b.hidden=true;});
+  addEventListener('appinstalled',function(){$('app-ya').hidden=false;$('app-android').hidden=true;});
+  var n=$('btn-notif'),st=$('notif-estado');
+  if(n&&!n.disabled){n.addEventListener('click',function(){
+    if(esIOS&&!instalada){st.textContent='En iPhone, primero instala la app (paso 1) y ábrela desde la pantalla de inicio; luego toca aquí.';return;}
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    OneSignalDeferred.push(async function(OS){
+      try{await OS.Notifications.requestPermission();
+        if(OS.Notifications.permission){await OS.User.addTag('plan','gratis');st.textContent='✅ ¡Listo! Te avisaremos de las noticias destacadas.';n.disabled=true;}
+        else st.textContent='No se activaron. Si las bloqueaste, permítelas en la configuración del navegador.';
+      }catch(e){st.textContent='No se pudieron activar en este navegador.';}
+    });
+  });}
+})();
+"""
+
+SW_JS = r"""/* NotiLatinos: app instalable. Guarda la portada y las páginas visitadas para leerlas sin conexión. */
+%s
+var CACHE='nl-v1';
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['/','/app/','/app/icono-192.png']);}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==CACHE}).map(function(x){return caches.delete(x)}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener('fetch',function(e){
+  var r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin) return;
+  if(r.mode==='navigate'||r.destination===''){
+    e.respondWith(fetch(r).then(function(res){var c=res.clone();caches.open(CACHE).then(function(x){x.put(r,c)});return res;})
+      .catch(function(){return caches.match(r).then(function(m){return m||caches.match('/');});}));
+  } else if(r.destination==='image'||r.destination==='style'||r.destination==='font'){
+    e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(res){var c=res.clone();caches.open(CACHE).then(function(x){x.put(r,c)});return res;});}));
+  }
+});
+"""
+
+def construir_app(tpl, port, notas, escribir, c):
+    por_url = {n["url"]: n for n in notas}
+    dest, vistos = [], set()
+    for a in port.select("a[href]"):
+        u = a["href"].split("#")[0]
+        if u in por_url and u not in vistos:
+            vistos.add(u); dest.append(por_url[u])
+        if len(dest) >= 12: break
+    li = "".join(f'<li><small>{html.escape(n["kicker"])}</small><a href="{n["url"]}">{html.escape(n["titulo"])}</a></li>'
+                 for n in dest)
+    escribir("destacadas.json", json.dumps([{"u": DOM + n["url"], "t": n["titulo"], "k": n["kicker"],
+                                             "img": n.get("imagen")} for n in dest],
+                                           ensure_ascii=False, separators=(",", ":")))
+    oneid = c.get("onesignal_app_id")
+    correo = c.get("correo_form_url")
+    wa = c.get("whatsapp_canal_url")
+    pago = c.get("premium_pago_url")
+    t = open(os.path.join(RAIZ, "app", "pagina.html"), encoding="utf-8").read()
+    t = t.replace("{{NOTIF_ATTR}}", "" if oneid else "disabled")
+    t = t.replace("{{NOTIF_NOTA}}", "" if oneid else "Las notificaciones se activan muy pronto.")
+    t = t.replace("{{CORREO}}", (
+        f'<form class="app-correo" method="post" action="{html.escape(correo)}" target="_blank">'
+        '<input type="email" name="EMAIL" required placeholder="Tu correo electrónico" aria-label="Tu correo">'
+        '<input type="text" name="email_address_check" value="" style="display:none" tabindex="-1" autocomplete="off">'
+        '<input type="hidden" name="locale" value="es">'
+        '<button class="app-btn sec" type="submit">✉️ Recibir por correo</button></form>')
+        if correo else '<p class="app-nota">✉️ Boletín diario por correo: muy pronto.</p>')
+    t = t.replace("{{WHATSAPP}}", (f'<a class="app-btn wa" href="{html.escape(wa)}" target="_blank" rel="noopener">'
+                                   '💬 Seguir el canal de WhatsApp</a>') if wa
+                  else '<p class="app-nota">💬 Canal de WhatsApp: muy pronto.</p>')
+    t = t.replace("{{PRECIO}}", html.escape(c.get("premium_precio", "")))
+    t = t.replace("{{PREMIUM}}", (f'<a class="app-btn" href="{html.escape(pago)}" target="_blank" rel="noopener">'
+                                  '⭐ Hazte Premium</a>') if pago
+                  else '<button class="app-btn" type="button" disabled>⭐ Premium: muy pronto</button>')
+    t = t.replace("{{DESTACADAS}}", li)
+    escribir("app/index.html", pagina(tpl, titulo="App y suscripción — NotiLatinos",
+             desc="Instala la app de NotiLatinos y suscríbete gratis a las noticias destacadas: notificaciones, correo y WhatsApp.",
+             canon=f"{DOM}/app/", cuerpo=t, extra_js=f"<script>{APP_JS}</script>"))
+    escribir("manifest.webmanifest", json.dumps({
+        "name": "NotiLatinos", "short_name": "NotiLatinos", "lang": "es",
+        "description": "Noticias para la comunidad latina en EE. UU. Inmigración primero.",
+        "start_url": "/?fuente=app", "scope": "/", "id": "/", "display": "standalone",
+        "background_color": "#ffffff", "theme_color": "#e70300",
+        "icons": [{"src": "/app/icono-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "/app/icono-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "/app/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+        "shortcuts": [{"name": "Destacadas", "url": "/app/"}, {"name": "Inmigración", "url": "/seccion/migracion/"}]
+    }, ensure_ascii=False, indent=1))
+    imp = ('importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");' if oneid else "")
+    escribir("sw.js", SW_JS % imp)
+    for f in glob.glob(os.path.join(RAIZ, "app", "*.png")):
+        shutil.copy(f, os.path.join(SAL, "app", os.path.basename(f)))
+    return dest
+
+
+APP_HEAD = app_head(cfg_app())
+
 def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
            tipo="website", extra_head="", ld=None, extra_js=""):
     estilo, fuentes, cab, pie, comparte = tpl
@@ -222,6 +348,7 @@ def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
 {fuentes}
 {estilo}
 {extra_head}{ld_txt}
+{APP_HEAD}
 <meta name="google-adsense-account" content="ca-pub-6519720945456031">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6519720945456031" crossorigin="anonymous"></script>
 </head>
@@ -361,6 +488,10 @@ def main():
         escribir("ayer/index.html",
                  f'<!DOCTYPE html><meta charset="utf-8"><link rel="canonical" href="{DOM}/{ruta}">'
                  f'<meta http-equiv="refresh" content="0; url=/{ruta}"><a href="/{ruta}">Edición de ayer</a>')
+
+    # --- app instalable y suscripción
+    construir_app(tpl, port, notas, escribir, cfg_app())
+    fijas.append("app/")
 
     # --- buscador, sitemap, rss, robots, CNAME
     notas_ord = sorted(notas, key=lambda n: (n["fecha"], n["url"]), reverse=True)

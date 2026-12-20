@@ -1,0 +1,81 @@
+<div class="pagina app-nl">
+<div class="pagina-cab"><nav class="migas" aria-label="Estás en"><a href="/">← Portada</a></nav>
+<p class="pagina-kicker">La app de NotiLatinos</p>
+<h1>Las noticias que te importan, en tu teléfono</h1>
+<p class="pagina-desc">Instala NotiLatinos y suscríbete gratis a las noticias destacadas: inmigración primero, explicada en palabras sencillas.</p></div>
+
+<section class="app-bloque app-instalar">
+  <h2>1. Instala la app</h2>
+  <p id="app-ya" hidden>✅ Ya tienes la app instalada. ¡Gracias!</p>
+  <div id="app-android">
+    <button class="app-btn" id="btn-instalar" type="button">📲 Instalar NotiLatinos</button>
+    <p class="app-nota" id="app-android-manual">Si no ves el botón: en Chrome toca el menú <b>⋮</b> y elige <b>“Instalar app”</b> o <b>“Agregar a la pantalla principal”</b>.</p>
+  </div>
+  <div id="app-iphone" hidden>
+    <ol class="app-pasos">
+      <li>Abre <b>notilatinos.com/app</b> en <b>Safari</b>.</li>
+      <li>Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li>
+      <li>Elige <b>“Agregar a pantalla de inicio”</b> y toca <b>Agregar</b>.</li>
+    </ol>
+    <p class="app-nota">En iPhone, las notificaciones funcionan después de instalar la app (iOS 16.4 o más reciente).</p>
+  </div>
+  <p class="app-nota">Es gratis, ocupa casi nada de espacio y no pide permisos raros.</p>
+</section>
+
+<section class="app-bloque">
+  <h2>2. Elige tu suscripción</h2>
+  <div class="app-planes">
+    <div class="app-plan">
+      <p class="app-plan-tag">GRATIS</p>
+      <h3>Noticias destacadas</h3>
+      <ul>
+        <li>Lo más importante del día, cada mañana</li>
+        <li>Última hora de inmigración: USCIS, ICE, TPS, cortes</li>
+        <li>Recíbelas por donde prefieras</li>
+      </ul>
+      <div class="app-canales">
+        <button class="app-btn" id="btn-notif" type="button" {{NOTIF_ATTR}}>🔔 Activar notificaciones</button>
+        <p class="app-nota" id="notif-estado" aria-live="polite">{{NOTIF_NOTA}}</p>
+        {{CORREO}}
+        {{WHATSAPP}}
+      </div>
+    </div>
+    <div class="app-plan app-plan-premium">
+      <p class="app-plan-tag">PREMIUM · {{PRECIO}}</p>
+      <h3>NotiLatinos Premium</h3>
+      <ul>
+        <li>Alerta inmediata de cada fallo de cortes sobre inmigración</li>
+        <li>Resumen semanal: qué cambió en inmigración y a quién le toca</li>
+        <li>El segmento educativo en video de cada mañana</li>
+        <li>Apoyas al periodismo independiente para la comunidad latina</li>
+      </ul>
+      {{PREMIUM}}
+      <p class="app-nota">Cancelas cuando quieras. Información general, no asesoría legal.</p>
+    </div>
+  </div>
+</section>
+
+<section class="app-bloque">
+  <h2>Destacadas de hoy</h2>
+  <ol class="app-destacadas">{{DESTACADAS}}</ol>
+</section>
+</div>
+<style>
+.app-nl .app-bloque{max-width:820px;margin:0 auto 28px;padding:0 16px}
+.app-nl h2{font-size:1.35rem;margin:10px 0 12px}
+.app-btn{display:inline-block;background:#e70300;color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:1.05rem;font-weight:700;cursor:pointer;text-decoration:none;margin:4px 0}
+.app-btn:hover{filter:brightness(1.08)} .app-btn[disabled]{background:#999;cursor:default}
+.app-btn.sec{background:#0b3c49} .app-btn.wa{background:#1fa855}
+.app-nota{font-size:.92rem;opacity:.8;margin:6px 0}
+.app-pasos{font-size:1.05rem;line-height:1.7}
+.app-planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.app-plan{border:1px solid rgba(0,0,0,.15);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.6)}
+.app-plan-premium{border:2px solid #d4a017}
+.app-plan-tag{display:inline-block;background:#f5c400;color:#111;font-weight:800;font-size:.8rem;padding:3px 8px;border-radius:6px;margin:0}
+.app-plan h3{margin:10px 0 6px;font-size:1.2rem} .app-plan ul{padding-left:20px;line-height:1.6}
+.app-canales{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.app-correo{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.app-correo input{padding:12px;border-radius:10px;border:1px solid #bbb;font-size:1rem;min-width:220px}
+.app-destacadas{line-height:1.5;padding-left:22px} .app-destacadas li{margin:0 0 10px}
+.app-destacadas small{display:block;opacity:.7;font-size:.8rem;text-transform:uppercase}
+</style>
