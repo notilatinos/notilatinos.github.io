@@ -61,7 +61,6 @@ def cabecera():
     # pie
     d.rectangle((0, H - 120, W, H - 12), fill=AMARILLO + (255,))
     d.text((40, H - 100), "notilatinos.com", font=f(52), fill=NEGRO)
-    d.text((W - 360, H - 82), "Imagen ilustrativa · IA", font=f(28, False), fill=NEGRO)
     return c
 
 
@@ -150,9 +149,21 @@ for i, e in enumerate(G["escenas"]):
 lista = os.path.join(TMP, "lista.txt")
 open(lista, "w").writelines(f"file '{p}'\n" for p in partes)
 total = sum(float(e["seg"]) for e in G["escenas"])
+# música de fondo de noticiero (generada, libre de derechos) con golpes en cada cambio de escena
+cortes, acc = [], 0.0
+for e in G["escenas"]:
+    cortes.append(round(acc, 2)); acc += float(e["seg"])
+musica = os.path.join(TMP, "musica.wav")
+semilla = sum(map(ord, os.path.basename(SALIDA))) % 97
+correr([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "musica.py"), musica,
+        f"{total + 0.5:.2f}", ",".join(map(str, cortes)), str(semilla)])
 correr(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, "-i", VOZ,
-        "-f", "lavfi", "-i", f"color=c=0xFFD600:s={W}x12:r={FPS}",
-        "-filter_complex", f"[0][2]overlay=x='-w+w*t/{total:.3f}':y=H-12:shortest=1,format=yuv420p[v];[1]apad[a]",
+        "-f", "lavfi", "-i", f"color=c=0xFFD600:s={W}x12:r={FPS}", "-i", musica,
+        "-filter_complex",
+        f"[0][2]overlay=x='-w+w*t/{total:.3f}':y=H-12:shortest=1,format=yuv420p[v];"
+        f"[1]apad,asplit=2[voz][vozsc];[3]volume=0.30[m];"
+        f"[m][vozsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[md];"
+        f"[voz][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]",
         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "160k",
         "-movflags", "+faststart", SALIDA])
