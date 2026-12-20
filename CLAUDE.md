@@ -79,6 +79,34 @@ Cómo hacerlo (Composio, se paga del saldo de Composio del usuario; ~$0.06 por v
 4. NO lo publiques en ninguna red ni en el repositorio: envíaselo al usuario con SendUserFile
    (video + guion) para que lo apruebe.
 
+## Redes sociales: un video-titular por noticia (cada edición y cada actualización)
+
+Cada vez que se publiquen notas nuevas en el sitio, prepara para cada nota nueva un **video-titular
+vertical 9:16 de 15–25 segundos** que haga que la gente quiera leer la nota:
+- Escenas (3–4): gancho fuerte con el titular, el dato clave, "¿Cómo te afecta?" si es migratoria,
+  y cierre "Nota completa en notilatinos.com". Texto grande en pantalla, imagen hiperrealista.
+- Voz con ElevenLabs (igual que el segmento educativo) leyendo el titular y el dato clave.
+- Arma el video con `herramientas/video.py`. Tono de noticiero con impacto, sin exagerar ni
+  prometer algo que la nota no dice.
+- Texto de publicación por plataforma: Facebook (2–3 líneas + enlace exacto de la nota + hashtags),
+  Instagram Reels (texto + "enlace en la bio" + 5–8 hashtags), TikTok (texto corto + hashtags),
+  YouTube Shorts (título ≤ 90 caracteres con #Shorts + descripción con el enlace). Las notas de
+  inmigración llevan "Información general, no asesoría legal".
+- Marca el contenido como hecho con IA donde la plataforma lo pida (voz e imágenes generadas).
+
+**Aprobación obligatoria:** envía al usuario con SendUserFile todos los videos y con
+SendUserMessage la lista (titular + texto de cada plataforma) y pregúntale si los aprueba. NO subas
+nada antes. Cuando el usuario responda "aprobado" (todos) o indique cuáles, súbelos a todas las
+plataformas conectadas en Composio:
+- Facebook: `FACEBOOK_CREATE_VIDEO_POST`, página NotiLatinos `page_id` 1608744378981962.
+- Instagram: `INSTAGRAM_POST_IG_USER_MEDIA` (REELS) y luego `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH`.
+- TikTok: `TIKTOK_UPLOAD_VIDEO` / `TIKTOK_PUBLISH_VIDEO` (revisa errores anidados).
+- YouTube: `YOUTUBE_MULTIPART_UPLOAD_VIDEO` como Short.
+Si una plataforma no está conectada o falla, súbelo a las demás y dile cuál faltó. Para que las
+plataformas puedan bajar el video, guárdalo en `videos/AAAA-MM-DD/<slug>.mp4` del
+repositorio, corre build.py y sube a main (sale en https://www.notilatinos.com/videos/AAAA-MM-DD/<slug>.mp4) o usa el archivo de Composio.
+Si varias notas salen a la vez, programa las publicaciones cada 30 minutos.
+
 ## Reglas editoriales (obligatorias)
 
 - **Nada inventado.** Cada dato, cifra, cita y nombre sale de una fuente real consultada hoy.

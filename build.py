@@ -242,6 +242,8 @@ def main():
         shutil.rmtree(SAL)
     os.makedirs(SAL)
     shutil.copytree(os.path.join(RAIZ, "img"), os.path.join(SAL, "img"))
+    if os.path.isdir(os.path.join(RAIZ, "videos")):
+        shutil.copytree(os.path.join(RAIZ, "videos"), os.path.join(SAL, "videos"))
     idx_ed = {f: i for i, (f, _) in enumerate(eds)}
 
     # --- notas, cada una con su página
