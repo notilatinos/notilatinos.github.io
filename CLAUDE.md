@@ -86,8 +86,12 @@ vertical 9:16 de 15–25 segundos** que haga que la gente quiera leer la nota:
 - Escenas (3–4): gancho fuerte con el titular, el dato clave, "¿Cómo te afecta?" si es migratoria,
   y cierre "Nota completa en notilatinos.com". Texto grande en pantalla, imagen hiperrealista.
 - Voz con ElevenLabs (igual que el segmento educativo) leyendo el titular y el dato clave.
-- Arma el video con `herramientas/video.py`. Tono de noticiero con impacto, sin exagerar ni
-  prometer algo que la nota no dice.
+- Arma el video con `herramientas/video_titular.py` (plantilla con el logo NL, rojo/amarillo/negro,
+  texto animado, barra de progreso, tarjeta de cierre de marca y **música de fondo de noticiero,
+  dramática, generada por `herramientas/musica.py`**, libre de derechos, que baja sola cuando habla
+  la voz). Usa una imagen distinta por escena (3–5 imágenes por video; genera al menos 2 por nota).
+  Tono de noticiero con impacto, sin exagerar ni prometer algo que la nota no dice.
+- Instagram: en `caption` escribe los hashtags con "#" normal (no "%23", se publica literal).
 - Texto de publicación por plataforma: Facebook (2–3 líneas + enlace exacto de la nota + hashtags),
   Instagram Reels (texto + "enlace en la bio" + 5–8 hashtags), TikTok (texto corto + hashtags),
   YouTube Shorts (título ≤ 90 caracteres con #Shorts + descripción con el enlace). Las notas de
