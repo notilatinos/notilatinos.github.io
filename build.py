@@ -357,6 +357,8 @@ def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
 {APP_HEAD}
 <meta name="google-adsense-account" content="ca-pub-6519720945456031">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6519720945456031" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GQSJSJFZN2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-GQSJSJFZN2');</script>
 </head>
 <body>
 {cab}
