@@ -131,7 +131,7 @@ def reescribir(nodo, mapa):
 
 
 # ------------------------------------------------------------- plantillas
-def plantilla(soup, mapa):
+def plantilla(soup, mapa, fecha=None):
     """Devuelve (head_css, cabecera, pie, script_comparte) ya reescritos."""
     s = copy.copy(soup)
     estilo = str(s.find("style"))
@@ -141,6 +141,12 @@ def plantilla(soup, mapa):
     pie = s.find("footer")
     for n in (cab, pie):
         reescribir(n, mapa)
+    if fecha is not None and cab is not None:
+        num = (fecha - dt.date(2026, 12, 19)).days + 1
+        dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+        barra = s.new_tag("div", attrs={"class": "fecha-edicion", "style": "background:var(--petroleo,#07332f);color:#fff;text-align:center;padding:8px 10px;font-weight:700;letter-spacing:.04em"})
+        barra.string = f"{dias[fecha.weekday()]} {fecha.day} de {MESES[fecha.month-1]} de {fecha.year} · Edición N.º {num}"
+        cab.append(barra)
     legales = s.new_tag("nav", attrs={"class": "pie-paginas", "aria-label": "El periódico",
                                      "style": "text-align:center;padding:14px 10px;font-size:15px"})
     for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
@@ -387,7 +393,7 @@ def main():
     for n in notas:
         i = idx_ed[n["fecha"]]
         mapa = mapas[i]
-        tpl = plantilla(n["soup"], mapa)
+        tpl = plantilla(n["soup"], mapa, n["fecha"])
         art = copy.copy(n["art"])
         reescribir(art, mapa)
         del art["hidden"]
@@ -418,9 +424,23 @@ def main():
     # --- edición más reciente: portada, secciones, contacto
     f_hoy, s_hoy = eds[-1]
     mapa = mapas[-1]
-    tpl = plantilla(s_hoy, mapa)
+    tpl = plantilla(s_hoy, mapa, f_hoy)
     port = copy.copy(s_hoy.find(id="portada"))
     reescribir(port, mapa); port.attrs.pop("hidden", None)
+    # Portada de hoy: solo noticias de hoy (actualizaciones del día y Lo último de hoy).
+    hoy_txt = f"{f_hoy.day} de {MESES[f_hoy.month-1]}"
+    for sec in port.find_all("section"):
+        tit = texto(sec.find(["h1", "h2"]))
+        if (hoy_txt in tit and not tit.startswith("Edición de hoy")) or tit.startswith("Lo último"):
+            continue
+        sec.decompose()
+    # Lo último: cortar donde empiezan las horas de ayer (p. m. tras la madrugada)
+    for li in port.select(".ultimo-lista li"):
+        hora = texto(li.select_one(".hora"))
+        if "p. m." in hora:
+            for resto in [li] + list(li.find_next_siblings("li")):
+                resto.decompose()
+            break
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
     desc_portada = ("NotiLatinos: política, migración, deportes, economía, salud y más. "
                     "Noticias para la comunidad latina en Estados Unidos.")
@@ -476,7 +496,7 @@ def main():
     # --- ediciones anteriores: /edicion/AAAA-MM-DD/ y /ayer/
     archivo = []
     for (f, s), m in zip(eds[:-1], mapas[:-1]):
-        t = plantilla(s, m)
+        t = plantilla(s, m, f)
         p = copy.copy(s.find(id="portada")); reescribir(p, m); p.attrs.pop("hidden", None)
         ruta = f"edicion/{f.isoformat()}/"
         escribir(ruta + "index.html",
