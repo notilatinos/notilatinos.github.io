@@ -163,3 +163,11 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
   exacto de la nota). Máximo 4 notificaciones al día, nunca entre 10 p. m. y 6 a. m. ET.
 - Cuando Brevo esté conectado, la edición de la mañana manda el boletín "Destacadas de NotiLatinos" a la
   lista de suscriptores con los titulares y enlaces de `destacadas.json`.
+
+## Archivo y fechas claras — regla permanente (23 dic 2026)
+
+- Cada actualización se titula con su fecha completa y hora ET (ej. «Actualización · 5:00 p. m. ET · 23 de diciembre»); nunca un bloque viejo bajo la fecha de hoy.
+- La portada solo muestra tarjetas de la fecha de la edición de hoy y «Lo último» solo enlaces de hoy. Las notas de días anteriores viven en su edición archivada (`/edicion/AAAA-MM-DD/`), jamás presentadas como de hoy.
+- Al copiar la edición anterior como plantilla, borra o refecha todo bloque heredado: ningún encabezado «Edición de hoy» ni «Lo último» de ayer queda en la edición nueva, y ningún bloque de actualización queda vacío o duplicado.
+- Cada edición anterior se abre con el banner «Archivo · Edición del <fecha>» y la sección fija «Archivo de ediciones» enlaza todas las fechas; el índice es `/archivo/`. `build.py` lo impone solo (limpieza por fecha de URL, banner e índice): no lo desactives.
+- Antes de publicar, verifica en vivo portada y `/archivo/`: fecha de hoy arriba, cero tarjetas de otro día en portada y cada edición anterior con su fecha clara.

@@ -153,7 +153,7 @@ def plantilla(soup, mapa, fecha=None):
         strong = s.new_tag("strong"); strong.string = "Acerca de NotiLatinos: "
         acerca.append(strong)
         acerca.append("somos un periódico digital en español para la comunidad latina en Estados Unidos, con la inmigración como tema central. ")
-        for ruta, txt in [("/quienes-somos/", "Quiénes somos"), ("/contacto/", "Contacto")]:
+        for ruta, txt in [("/quienes-somos/", "Quiénes somos"), ("/contacto/", "Contacto"), ("/archivo/", "Archivo")]:
             a = s.new_tag("a", href=ruta, attrs={"style": "font-weight:700;color:#07332f"}); a.string = txt
             acerca.append(a); acerca.append(" · ")
         cab.insert(0, acerca)
@@ -161,7 +161,7 @@ def plantilla(soup, mapa, fecha=None):
                                      "style": "text-align:center;padding:14px 10px;font-size:15px"})
     for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
                                      ("/app/", "📲 App y suscripción"), ("/contacto/", "Contacto"), ("/privacidad/", "Política de privacidad"),
-                                     ("/terminos/", "Términos de uso")]):
+                                     ("/terminos/", "Términos de uso"), ("/archivo/", "Archivo de ediciones")]):
         if i: legales.append(" · ")
         a = s.new_tag("a", href=ruta); a.string = txt; legales.append(a)
     pie.append(legales)
@@ -389,6 +389,87 @@ def fecha_larga(f):
     return f"{dias[f.weekday()]} {f.day} de {MESES[f.month-1]} de {f.year}"
 
 
+
+# ------------------------------------------------- archivo y fechas claras
+# REGLA PERMANENTE (23 dic 2026): cada actualización lleva su fecha y hora ET
+# claras; ninguna noticia de un día anterior se presenta como de hoy. La
+# portada solo muestra tarjetas de la fecha de la edición, «Lo último» solo
+# enlaces de esa fecha, los bloques sin notas se eliminan, cada edición
+# anterior se abre con un banner de archivo con su fecha y el índice
+# /archivo/ lista todas las ediciones por fecha.
+def _fecha_de_url(href):
+    m = re.search(r"/(\d{4})/(\d{2})/(\d{2})/", href or "")
+    return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def limpiar_portada(port, fecha, es_hoy):
+    """Quita tarjetas y enlaces de otra fecha y bloques que queden vacíos."""
+    for art in list(port.find_all("article")):
+        fechas = [f for f in (_fecha_de_url(a.get("href"))
+                              for a in art.find_all("a", href=True)) if f]
+        if fechas and fecha not in fechas:
+            art.decompose()
+    for li in list(port.select(".ultimo-lista li")):
+        a = li.find("a", href=True)
+        f = _fecha_de_url(a.get("href")) if a else None
+        if f and f != fecha:
+            li.decompose()
+    for sec in list(port.find_all("section")):
+        tit = sec.find(["h1", "h2"])
+        t = texto(tit)
+        if not es_hoy and tit:
+            if t.startswith("Edición de hoy"):
+                tit.string = f"Edición del {fecha_larga(fecha)}"
+            elif t.startswith("Lo último"):
+                for nodo in tit.find_all(string=True):
+                    if "Lo último" in nodo:
+                        nodo.replace_with(nodo.replace(
+                            "Lo último",
+                            f"Lo último del {fecha.day} de {MESES[fecha.month-1]}"))
+                        break
+        if "bloque" in (sec.get("class") or []) and not sec.find("article") \
+                and not sec.select(".ultimo-lista li"):
+            sec.decompose()
+
+
+def bloque_archivo(eds, actual):
+    """Sección fija «Archivo de ediciones» con enlace a cada fecha."""
+    hoy = eds[-1][0]
+    items = []
+    for f, _ in reversed(eds):
+        num = (f - dt.date(2026, 12, 19)).days + 1
+        if f == hoy:
+            items.append(f'<li><a href="/"><strong>Hoy · {fecha_larga(f)} · '
+                         f'Edición N.º {num}</strong></a></li>')
+        else:
+            marca = " <strong>(estás aquí)</strong>" if f == actual else ""
+            items.append(f'<li><a href="/edicion/{f.isoformat()}/">'
+                         f'{fecha_larga(f)} · Edición N.º {num}</a>{marca}</li>')
+    return ('<section class="bloque archivo-ediciones" '
+            'aria-label="Archivo de ediciones" '
+            'style="border-top:3px solid #07332f;margin-top:28px;padding:16px 4px">'
+            '<h2 class="bloque-titulo">Archivo de ediciones</h2>'
+            '<p>Cada edición queda guardada con su fecha. Las noticias de días '
+            'anteriores no se presentan como de hoy.</p><ul>'
+            + "".join(items) + '</ul>'
+            '<p><a href="/archivo/"><strong>Ver el archivo completo por '
+            'fecha →</strong></a></p></section>')
+
+
+def banner_archivo(fecha):
+    num = (fecha - dt.date(2026, 12, 19)).days + 1
+    return ('<section class="bloque archivo-banner" aria-label="Archivo" '
+            'style="background:#07332f;color:#fff;padding:14px 16px;'
+            'margin:0 0 18px;border-radius:6px">'
+            f'<h2 style="color:#fff;margin:0 0 6px">Archivo · Edición del '
+            f'{fecha_larga(fecha)} · Edición N.º {num}</h2>'
+            f'<p style="margin:0">Estás viendo las noticias del {fecha.day} de '
+            f'{MESES[fecha.month-1]} de {fecha.year}, no las de hoy. '
+            '<a href="/" style="color:#f2b705;font-weight:700">Ir a la edición '
+            'de hoy</a> · <a href="/archivo/" style="color:#f2b705;'
+            'font-weight:700">Ver todas las ediciones por fecha</a></p></section>')
+
+
 # ------------------------------------------------------------------ build
 def main():
     eds = cargar_ediciones()
@@ -446,13 +527,9 @@ def main():
         if (hoy_txt in tit and not tit.startswith("Edición de hoy")) or tit.startswith("Lo último"):
             continue
         sec.decompose()
-    # Lo último: cortar donde empiezan las horas de ayer (p. m. tras la madrugada)
-    for li in port.select(".ultimo-lista li"):
-        hora = texto(li.select_one(".hora"))
-        if "p. m." in hora:
-            for resto in [li] + list(li.find_next_siblings("li")):
-                resto.decompose()
-            break
+    # Fechas claras: fuera tarjetas/enlaces de otro día y bloques vacíos.
+    limpiar_portada(port, f_hoy, es_hoy=True)
+    port.append(BeautifulSoup(bloque_archivo(eds, f_hoy), "lxml").body.section.extract())
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
     desc_portada = ("NotiLatinos: política, migración, deportes, economía, salud y más. "
                     "Noticias para la comunidad latina en Estados Unidos.")
@@ -510,11 +587,26 @@ def main():
     for (f, s), m in zip(eds[:-1], mapas[:-1]):
         t = plantilla(s, m, f)
         p = copy.copy(s.find(id="portada")); reescribir(p, m); p.attrs.pop("hidden", None)
+        limpiar_portada(p, f, es_hoy=False)
+        p.insert(0, BeautifulSoup(banner_archivo(f), "lxml").body.section.extract())
+        p.append(BeautifulSoup(bloque_archivo(eds, f), "lxml").body.section.extract())
         ruta = f"edicion/{f.isoformat()}/"
         escribir(ruta + "index.html",
                  pagina(t, titulo=f"Edición del {fecha_larga(f)} — NotiLatinos", desc=desc_portada,
                         canon=f"{DOM}/{ruta}", cuerpo=p.decode() if hasattr(p, 'decode') else str(p)))
         archivo.append((f, ruta))
+    # índice del archivo: todas las ediciones por fecha
+    cuerpo_archivo = ('<div id="portada"><section class="bloque" '
+                      'aria-label="Archivo de ediciones">'
+                      '<h1 class="bloque-titulo">Archivo de ediciones</h1>'
+                      '<p>Todas las ediciones de NotiLatinos, por fecha. La de '
+                      'hoy está en la portada; las anteriores quedan guardadas '
+                      'aquí y no se presentan como noticias de hoy.</p></section>'
+                      + bloque_archivo(eds, None) + "</div>")
+    escribir("archivo/index.html",
+             pagina(tpl, titulo="Archivo de ediciones por fecha — NotiLatinos",
+                    desc="Archivo de NotiLatinos: todas las ediciones diarias por fecha, de la más reciente a la más antigua.",
+                    canon=f"{DOM}/archivo/", cuerpo=cuerpo_archivo))
     if archivo:
         f, ruta = archivo[-1]
         escribir("ayer/index.html",
@@ -537,6 +629,7 @@ def main():
              for pg in s_hoy.select("div.pagina[id^=pagina-]")]
     urls += [(f"{DOM}/{r}", hoy) for r in fijas]
     urls += [(f"{DOM}/{r}", f.isoformat()) for f, r in archivo]
+    urls.append((f"{DOM}/archivo/", hoy))
     urls += [(DOM + n["url"], n["fecha"].isoformat()) for n in notas_ord]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
