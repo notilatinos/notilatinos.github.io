@@ -147,6 +147,16 @@ def plantilla(soup, mapa, fecha=None):
         barra = s.new_tag("div", attrs={"class": "fecha-edicion", "style": "background:var(--petroleo,#07332f);color:#fff;text-align:center;padding:8px 10px;font-weight:700;letter-spacing:.04em"})
         barra.string = f"{dias[fecha.weekday()]} {fecha.day} de {MESES[fecha.month-1]} de {fecha.year} · Edición N.º {num}"
         cab.append(barra)
+    if cab is not None and not cab.find(attrs={"class": "acerca-fijo"}):
+        acerca = s.new_tag("section", attrs={"class": "acerca-fijo", "aria-label": "Acerca de NotiLatinos",
+            "style": "background:#fff8e6;color:#17302c;text-align:center;padding:10px 14px;font-size:14px;line-height:1.45;border-bottom:3px solid #f2b705"})
+        strong = s.new_tag("strong"); strong.string = "Acerca de NotiLatinos: "
+        acerca.append(strong)
+        acerca.append("somos un periódico digital en español para la comunidad latina en Estados Unidos, con la inmigración como tema central. ")
+        for ruta, txt in [("/quienes-somos/", "Quiénes somos"), ("/contacto/", "Contacto")]:
+            a = s.new_tag("a", href=ruta, attrs={"style": "font-weight:700;color:#07332f"}); a.string = txt
+            acerca.append(a); acerca.append(" · ")
+        cab.insert(0, acerca)
     legales = s.new_tag("nav", attrs={"class": "pie-paginas", "aria-label": "El periódico",
                                      "style": "text-align:center;padding:14px 10px;font-size:15px"})
     for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
