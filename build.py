@@ -690,3 +690,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# CHECKLIST_AUDITORIA_24DIC (PDF auditoría, orden Alieber 24 dic 2026): en cada publicación verificar 0 huérfanas; secciones/Política/Salud >=3 verificadas; fechas/canonical propio sin duplicados; alertas vigentes con vigencia/hora (vencida marcada); titulares exactos y condicionales; fuentes oficiales solo, caja rastreable, nunca medios/abogados; etiqueta visible Imagen ilustrativa; Actualizado/dateModified; sin duplicados; H1/buscador/sitemap/robots; control 100% en sección y verificación en vivo antes de anunciar.
