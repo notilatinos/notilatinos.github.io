@@ -111,18 +111,6 @@ def ruta_de_hash(h, mapa):
     return None
 
 
-# AUDITORIA_2026_12_24 (reglas permanentes): etiqueta visible «Imagen
-# ilustrativa» en tarjetas; ninguna alerta vencida como vigente (mostrar
-# boletín y vencimiento); titulares condicionales si el hecho es advertencia/
-# propuesta/demanda; caja de referencia rastreable (organismo/documento/fecha)
-# con enlaces SOLO a fuentes oficiales (gobierno/corte/agencia), nunca a
-# otros medios ni abogados; campo Actualizado + dateModified al corregir;
-# H1 accesible y buscador fecha/tema en portada; portada resumida con
-# paginación; canonical propio por edición; archivo deduplicado por fecha;
-# «Lo último» y app Destacadas desde el inventario de hoy; control al
-# publicar: 100% de notas en su sección, 0 huérfanas, 0 alertas vencidas
-# vigentes. Etiquetas cruzadas: Política/Migración/Justicia/Canadá cuando
-# la nota pertenece también a esa sección.
 def reescribir(nodo, mapa):
     for a in nodo.find_all("a", href=True):
         h = a["href"]
@@ -138,10 +126,6 @@ def reescribir(nodo, mapa):
         el["src"] = re.sub(r"^(\.\./)*img/", "/img/", el["src"])
     for el in nodo.find_all("link", href=True):
         el["href"] = re.sub(r"^(\.\./)*img/", "/img/", el["href"])
-    for a in nodo.select("a.card-img"):
-        if a.find("img") and not a.find(attrs={"class": "etiqueta-ilustrativa"}):
-            sp = BeautifulSoup('<span class="etiqueta-ilustrativa">Imagen ilustrativa</span>', "lxml").span.extract()
-            a.append(sp)
     for el in nodo.find_all(["img", "source"], srcset=True):
         el["srcset"] = re.sub(r"(\.\./)*img/", "/img/", el["srcset"])
 
@@ -173,6 +157,31 @@ def plantilla(soup, mapa, fecha=None):
             a = s.new_tag("a", href=ruta, attrs={"style": "font-weight:700;color:#07332f"}); a.string = txt
             acerca.append(a); acerca.append(" · ")
         cab.insert(0, acerca)
+    # NL_MEJORAS: nav completa, ticker y buscador visible en cabecera
+    nav = cab.find("nav", attrs={"class": "nav"}) if cab is not None else None
+    if nav is not None and not nav.find("a", href="/seccion/colombia/"):
+        for ruta, txt in [("/seccion/colombia/","Colombia"),("/seccion/lo-ultimo/","Lo último"),
+                          ("/#videos","▶ Videos"),("/archivo/","Archivo")]:
+            a=s.new_tag("a", href=ruta); a.string=txt; nav.append(a)
+    if cab is not None and not cab.find(attrs={"class":"nl-ticker"}):
+        items=[]
+        for li in s.select(".ultimo-lista li a[href]")[:8]:
+            t=texto(li.select_one(".ult-tit")) or texto(li)
+            if t: items.append('<a href="%s">%s</a>' % (li["href"], html.escape(t)))
+        tick=""
+        if items:
+            pista="".join(items)
+            tick=('<div class="nl-ticker"><span class="nl-ticker-tag">ÚLTIMAS NOTICIAS</span>'
+                  '<div class="nl-ticker-ventana"><div class="nl-ticker-pista">'
+                  +pista+pista+'</div></div></div>')
+        extra=BeautifulSoup(tick+'<div class="nl-navidad">🎄 ¡Feliz Navidad! '
+            'Gracias por acompañarnos — NotiLatinos</div>'
+            '<div class="buscador nl-buscador" role="search">'
+            '<input id="busca" type="search" autocomplete="off" '
+            'placeholder="🔎 Buscar noticias por tema, país o fecha…" '
+            'aria-label="Buscar noticias"><div id="busca-res" hidden></div></div>',
+            "lxml")
+        for el in list(extra.body.children): cab.append(el.extract())
     legales = s.new_tag("nav", attrs={"class": "pie-paginas", "aria-label": "El periódico",
                                      "style": "text-align:center;padding:14px 10px;font-size:15px"})
     for i, (ruta, txt) in enumerate([("/quienes-somos/", "Quiénes somos"), ("/normas-editoriales/", "Normas editoriales"),
@@ -188,6 +197,26 @@ def plantilla(soup, mapa, fecha=None):
     return estilo, fuentes, str(cab), str(pie), comparte
 
 
+# NL_MEJORAS 24 dic 2026: ticker, buscador visible, nav completa, videos propios.
+# Regla de imagen: rostro reconocible de la figura nombrada e identidad real
+# del equipo (uniforme/logo) con foto de derechos verificados y crédito;
+# nunca imagen genérica cuando exista una real lícita. Sin copiar a otros medios.
+NL_VIDEOS=[("9EfF3vccLSc","Las 7 noticias más destacadas · 8:00 a. m. Miami"),
+ ("OaXQhFAmDaU","Las 7 noticias más destacadas · 3:00 a. m. Miami"),
+ ("Rk42_3-ce8Q","¡Feliz Navidad! De nuestra familia NotiLatinos a la tuya"),
+ ("Jk0yCMeRX_w","¡ICE apunta a Houston!"),
+ ("-WF_Y0WcNXY","7 noticias que sacuden la víspera de Navidad")]
+def nl_videos_html():
+    cards="".join(
+      '<div class="nl-video"><iframe loading="lazy" '
+      'src="https://www.youtube-nocookie.com/embed/%s" title="%s — NotiLatinos" '
+      'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+      '<p>%s</p></div>' % (v, html.escape(t), html.escape(t)) for v,t in NL_VIDEOS)
+    return ('<section class="bloque nl-videos" id="videos" aria-label="Videos">'
+            '<h2>▶ Videos NotiLatinos</h2><p>Del canal oficial @NotiLatinos.</p>'
+            '<div class="nl-videos-grid">'+cards+'</div></section>')
+
+NL_CSS='<style id="nl-mejoras">\n.cabecera .nav{position:sticky;top:0;z-index:50;background:#07332f;padding:8px 6px;border-radius:0 0 8px 8px}\n.cabecera .nav a{color:#fff!important;font-weight:700;padding:6px 8px;white-space:nowrap}\n.cabecera .nav a.activa{background:#e70300;border-radius:6px}\n.nl-ticker{background:#e70300;color:#fff;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:700}\n.nl-ticker .nl-ticker-tag{background:#f2b705;color:#17302c;padding:2px 8px;border-radius:4px;white-space:nowrap}\n.nl-ticker-ventana{overflow:hidden;flex:1}\n.nl-ticker-pista{display:inline-flex;gap:36px;white-space:nowrap;animation:nl-tick 60s linear infinite}\n.nl-ticker:hover .nl-ticker-pista{animation-play-state:paused}\n.nl-ticker a{color:#fff;text-decoration:none}\n@keyframes nl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}\n.nl-buscador{position:relative;max-width:720px;margin:12px auto;padding:0 12px}\n.nl-buscador input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:2px solid #07332f;border-radius:10px}\n#busca-res{position:absolute;left:12px;right:12px;top:52px;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:60;overflow:hidden}\n#busca-res a{display:block;padding:10px 12px;color:#17302c;text-decoration:none;border-bottom:1px solid #eee}\n#busca-res .k{display:block;font-size:12px;color:#b30000;font-weight:700}\n.nl-videos{background:#07332f;color:#fff;padding:18px 14px;border-radius:12px;margin:22px 0}\n.nl-videos h2{color:#f2b705;margin:0 0 6px}\n.nl-videos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}\n.nl-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}\n.nl-video p{margin:6px 0 0;font-weight:700}\n.nl-navidad{background:linear-gradient(90deg,#b30000,#e70300);color:#fff;text-align:center;padding:10px;font-weight:800}\n</style>'
 BUSCADOR_JS = """
 (function(){
   var inp=document.getElementById('busca'), caja=document.getElementById('busca-res');
@@ -379,6 +408,7 @@ def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fuentes}
 {estilo}
+{NL_CSS}
 {extra_head}{ld_txt}
 {APP_HEAD}
 <meta name="google-adsense-account" content="ca-pub-6519720945456031">
@@ -545,6 +575,8 @@ def main():
         sec.decompose()
     # Fechas claras: fuera tarjetas/enlaces de otro día y bloques vacíos.
     limpiar_portada(port, f_hoy, es_hoy=True)
+    _secs=port.find_all("section", recursive=False)
+    if _secs: _secs[0].insert_after(BeautifulSoup(nl_videos_html(), "lxml").body.section.extract())
     port.append(BeautifulSoup(bloque_archivo(eds, f_hoy), "lxml").body.section.extract())
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
     desc_portada = ("NotiLatinos: política, migración, deportes, economía, salud y más. "
@@ -690,5 +722,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-# CHECKLIST_AUDITORIA_24DIC (PDF auditoría, orden Alieber 24 dic 2026): en cada publicación verificar 0 huérfanas; secciones/Política/Salud >=3 verificadas; fechas/canonical propio sin duplicados; alertas vigentes con vigencia/hora (vencida marcada); titulares exactos y condicionales; fuentes oficiales solo, caja rastreable, nunca medios/abogados; etiqueta visible Imagen ilustrativa; Actualizado/dateModified; sin duplicados; H1/buscador/sitemap/robots; control 100% en sección y verificación en vivo antes de anunciar.

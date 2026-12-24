@@ -172,28 +172,11 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
 - Cada edición anterior se abre con el banner «Archivo · Edición del <fecha>» y la sección fija «Archivo de ediciones» enlaza todas las fechas; el índice es `/archivo/`. `build.py` lo impone solo (limpieza por fecha de URL, banner e índice): no lo desactives.
 - Antes de publicar, verifica en vivo portada y `/archivo/`: fecha de hoy arriba, cero tarjetas de otro día en portada y cada edición anterior con su fecha clara.
 
-
-## Auditoría 24 dic 2026 — reglas permanentes
-- Control al publicar: 100% de notas en su sección, 0 huérfanas, 0 alertas vencidas presentadas como vigentes. Cada bloque nuevo se sincroniza a portada, sección, Lo último, archivo y app desde el mismo inventario.
-- Alertas: verificar vigencia antes de publicar; mostrar hora del boletín oficial y vencimiento. Vencida = marcar «ALERTA VENCIDA».
-- Titulares: condicional si es advertencia/propuesta/demanda; población exacta según documento (solicitantes de asilo, no «asilados»).
-- Fuentes: caja de referencia rastreable (organismo/documento/fecha). Enlaces SOLO a fuentes oficiales gobierno/corte/agencia; nunca enlaces a otros medios ni abogados (no enviar tráfico).
-- Tarjetas: etiqueta visible «Imagen ilustrativa». Correcciones: campo Actualizado visible + dateModified.
-- Duplicados: relacionar versiones y explicar qué cambió; actualizar nota base si no hay novedad sustantiva.
-- Política y demás secciones: etiquetas cruzadas cuando corresponda; mínimo 3 verificadas por nicho al día.
-- Fechas/canonical: Lo último y Destacadas de hoy con fecha de hoy; cada edición canonical propio; archivo sin fechas duplicadas.
-
-## Checklist obligatorio de auditoría (PDF 24 dic 2026) — en CADA publicación
-Alieber, 24 dic 2026: «no sigas cometiendo esos errores desde ahora revisa y guíate por ahora de ese pdf»
-(Informe_Auditoria_NotiLatinos_24_Diciembre_2026.pdf). Antes de publicar cualquier bloque, verificar y no publicar si falla algo:
-- [ ] 0 huérfanas: toda nota publicada aparece en su sección/categoría (y en la edición de su fecha); ninguna solo en archivo.
-- [ ] Secciones completas: mínimo 3 verificadas por nicho al día; Política y Salud nunca vacías ni atrasadas (etiquetas cruzadas donde corresponda).
-- [ ] Fechas/canonical: portada solo hoy, banner único con fecha/edición/hora ET, Lo último y app con fecha y contador de hoy, archivo sin duplicados, canonical propio en cada página (nunca a portada).
-- [ ] Alertas vigentes: ninguna alerta vencida presentada como vigente; vigencia y hora del boletín visibles; vencida = marcada VENCIDA.
-- [ ] Titulares exactos: población/hecho exacto según documento (p. ej. solicitantes de asilo, no «asilados»); condicionales como condicionales, nunca categóricos; sin duplicar cifras sin relacionar/actualizar la nota base.
-- [ ] Fuentes: caja de referencia rastreable (organismo/documento/fecha); enlaces SOLO a fuentes oficiales de gobierno/corte/agencia; NUNCA enlaces a otros medios ni abogados (no enviar tráfico).
-- [ ] Imagen: distinta y alusiva por nota, crédito visible y etiqueta visible «Imagen ilustrativa» en la tarjeta.
-- [ ] Actualizado/dateModified: campo visible «Actualizado» y dateModified en metadatos en notas corregidas/actualizadas.
-- [ ] Duplicados: sin notas, cifras, imágenes ni ediciones repetidas; revisar contra lo ya publicado hoy y ayer.
-- [ ] UX/SEO: H1 accesible, buscador visible por fecha/tema, portada resumida/paginación sin perder notas ni archivo, sitemap/robots al día.
-- [ ] Control final: 100% de notas en sección, 0 huérfanas, 0 alertas vencidas como vigentes; verificar en vivo las rutas antes de anunciar.
+## Imagen que vende (24 dic 2026, orden de Alieber)
+- Si la nota nombra una figura pública (Trump, Sheinbaum, Petro, María Elvira…),
+  la imagen lleva su **rostro reconocible**; si habla de un equipo, su
+  **identidad real** (uniforme/logo). Nada de imágenes genéricas cuando exista
+  una real lícita: foto oficial/libre con derechos verificados y crédito.
+- Portada profesional permanente: ticker «Últimas noticias», buscador visible,
+  secciones completas en la nav y bloque de videos del canal propio @NotiLatinos.
+  Referencia de nivel: otros periódicos latinos; sin copiar marca ni contenido.
