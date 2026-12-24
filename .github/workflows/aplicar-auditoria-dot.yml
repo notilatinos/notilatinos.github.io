@@ -1,0 +1,49 @@
+name: Aplicar paquete de auditoría (solo rama de prueba)
+on:
+  push:
+    branches: ['dot/auditoria-24dic']
+    paths: ['.github/workflows/aplicar-auditoria-dot.yml']
+permissions:
+  contents: write
+jobs:
+  preparar:
+    if: github.ref == 'refs/heads/dot/auditoria-24dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dot/auditoria-24dic
+          fetch-depth: 0
+      - name: Comprobar y aplicar copia validada
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = acda1ad7cbd7c630b32b3e0738610b73433f9744
+          test "$(git rev-parse HEAD^^)" = b4bbb99d4c3933cfcdae4b3e9a77e82f74bf2803
+          echo '336327330da1df5f983031f303f02a728e4f6b2d59d29b1735ef604d60cd5e13  notilatinos-auditoria-patch.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, pathlib, xml.etree.ElementTree as ET, json
+          root=pathlib.Path('.')
+          old=set(root.glob('docs/20*/*/*/*/index.html'))
+          with zipfile.ZipFile('notilatinos-auditoria-patch.zip') as z:
+              for x in z.infolist():
+                  p=pathlib.PurePosixPath(x.filename)
+                  assert not p.is_absolute() and '..' not in p.parts
+                  assert p.as_posix()=='build.py' or p.parts[0] in ('docs','img','herramientas')
+                  z.extract(x,root)
+          assert old==set(root.glob('docs/20*/*/*/*/index.html')) and len(old)==621
+          ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','n':'http://www.google.com/schemas/sitemap-news/0.9'}
+          rss=ET.parse('docs/news-sitemap.xml')
+          urls=[x.text for x in rss.findall('.//s:loc',ns)]
+          assert len(urls)==len(set(urls)) and any('/2026/12/24/' in u for u in urls)
+          assert len(json.loads(pathlib.Path('docs/buscar.json').read_text()))==621
+          assert len(json.loads(pathlib.Path('docs/destacadas.json').read_text()))==12
+          assert pathlib.Path('docs/img/eoirmemo-27-02.webp').exists()
+          print('621 artículos preservados y archivos de auditoría verificados')
+          PY
+          git config user.name 'NotiLatinos'
+          git config user.email 'info@notilatinos.com'
+          git add build.py docs img herramientas
+          git rm notilatinos-auditoria-patch.zip
+          git commit -m 'Aplicar modernización validada sin borrar noticias'
+          git push origin HEAD:refs/heads/dot/auditoria-24dic
