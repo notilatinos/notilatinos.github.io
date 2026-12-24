@@ -188,3 +188,6 @@ Switch English/Español visible en cabecera y versión /en/ (portada, secciones,
 
 ## Fotos públicas reales (24 dic 2026, orden Alieber)
 Toda nota lleva foto pública real verificable (oficial gobierno, Wikimedia Commons con licencia, dominio público) del rostro/lugar/equipo/evento nombrado, crédito y etiqueta «Foto de archivo». Nunca genérica ni IA embellecida si existe foto pública lícita; IA solo residual etiquetada «Imagen ilustrativa». Mapa permanente NL_FOTOS_PUBLICAS en build.py.
+
+## Logos oficiales y rostros políticos (24 dic 2026)
+Empresa/liga nombrada lleva logo oficial junto a foto pública real, identificación editorial nominativa, no patrocinio. Trump y todo político nombrado con su cara oficial pública; prohibida foto genérica sin mezcla de logos/rostros/elementos oficiales.
