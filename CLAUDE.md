@@ -184,3 +184,7 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
 
 ## Inglés (NL_INGLES, 24 dic 2026)
 Switch English/Español visible en cabecera y versión /en/ (portada, secciones, ticker, buscador, videos, archivo, app) generada en cada build desde traducciones-en.json. Sin Donar. Cada nota nueva lleva su traducción fiel de titular y bajada en ese mapa; la nota completa enlaza a la versión en español indicándolo. Canonical propio y hreflang es/en/x-default.
+
+
+## Fotos públicas reales (24 dic 2026, orden Alieber)
+Toda nota lleva foto pública real verificable (oficial gobierno, Wikimedia Commons con licencia, dominio público) del rostro/lugar/equipo/evento nombrado, crédito y etiqueta «Foto de archivo». Nunca genérica ni IA embellecida si existe foto pública lícita; IA solo residual etiquetada «Imagen ilustrativa». Mapa permanente NL_FOTOS_PUBLICAS en build.py.
