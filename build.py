@@ -846,6 +846,19 @@ def nl_ingles():
         add+=f'<url><loc>{DOM}/en/seccion/colombia/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/seccion/politica/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/archivo/</loc><lastmod>2026-12-24</lastmod></url>'
         open(sm,'w',encoding='utf-8').write(x.replace('</urlset>',add+'</urlset>'))
     print('traducciones',len(TR))
+    # Sheinbaum foto publica real (orden Alieber 24 dic): nunca IA embellecida
+    _new='https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Claudia_Sheinbaum_durante_la_ceremonia_del_Grito_de_Independencia_2026.jpg/960px-Claudia_Sheinbaum_durante_la_ceremonia_del_Grito_de_Independencia_2026.jpg'
+    _alt='Claudia Sheinbaum durante la ceremonia del Grito de Independencia en Palacio Nacional, 15 de septiembre de 2026. Foto de archivo: EneasMx, CC BY, vía Wikimedia Commons'
+    for _root,_dirs,_files in os.walk(DOCS):
+        for _f in _files:
+            if not _f.endswith('.html'): continue
+            _p=os.path.join(_root,_f); _s=open(_p,encoding='utf-8').read(); _o=_s
+            _s=_s.replace('https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Claudia_Sheinbaum_con_la_banda_presidencial.jpg/500px-Claudia_Sheinbaum_con_la_banda_presidencial.jpg',_new)
+            _s=_s.replace('Claudia Sheinbaum con banda presidencial, foto de archivo. EneasMx, CC BY, vía Wikimedia Commons',_alt)
+            if 'sheinbaum-guarda-el-secreto' in _p:
+                _s=re.sub(r'<img alt="Mesa de negociación[^>]*src="[^"]*ed6-0940-04\.svg"[^>]*/>',f'<img alt="{_alt}" height="640" src="{_new}" width="960"/>',_s)
+                _s=_s.replace('Negociación comercial, escena ilustrativa.','Claudia Sheinbaum, presidenta de México, en Palacio Nacional.')
+            if _s!=_o: open(_p,'w',encoding='utf-8').write(_s)
 
 if __name__ == "__main__":
     main()
