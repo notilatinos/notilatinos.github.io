@@ -111,6 +111,18 @@ def ruta_de_hash(h, mapa):
     return None
 
 
+# AUDITORIA_2026_12_24 (reglas permanentes): etiqueta visible «Imagen
+# ilustrativa» en tarjetas; ninguna alerta vencida como vigente (mostrar
+# boletín y vencimiento); titulares condicionales si el hecho es advertencia/
+# propuesta/demanda; caja de referencia rastreable (organismo/documento/fecha)
+# con enlaces SOLO a fuentes oficiales (gobierno/corte/agencia), nunca a
+# otros medios ni abogados; campo Actualizado + dateModified al corregir;
+# H1 accesible y buscador fecha/tema en portada; portada resumida con
+# paginación; canonical propio por edición; archivo deduplicado por fecha;
+# «Lo último» y app Destacadas desde el inventario de hoy; control al
+# publicar: 100% de notas en su sección, 0 huérfanas, 0 alertas vencidas
+# vigentes. Etiquetas cruzadas: Política/Migración/Justicia/Canadá cuando
+# la nota pertenece también a esa sección.
 def reescribir(nodo, mapa):
     for a in nodo.find_all("a", href=True):
         h = a["href"]
@@ -126,6 +138,10 @@ def reescribir(nodo, mapa):
         el["src"] = re.sub(r"^(\.\./)*img/", "/img/", el["src"])
     for el in nodo.find_all("link", href=True):
         el["href"] = re.sub(r"^(\.\./)*img/", "/img/", el["href"])
+    for a in nodo.select("a.card-img"):
+        if a.find("img") and not a.find(attrs={"class": "etiqueta-ilustrativa"}):
+            sp = BeautifulSoup('<span class="etiqueta-ilustrativa">Imagen ilustrativa</span>', "lxml").span.extract()
+            a.append(sp)
     for el in nodo.find_all(["img", "source"], srcset=True):
         el["srcset"] = re.sub(r"(\.\./)*img/", "/img/", el["srcset"])
 

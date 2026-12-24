@@ -171,3 +171,14 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
 - Al copiar la edición anterior como plantilla, borra o refecha todo bloque heredado: ningún encabezado «Edición de hoy» ni «Lo último» de ayer queda en la edición nueva, y ningún bloque de actualización queda vacío o duplicado.
 - Cada edición anterior se abre con el banner «Archivo · Edición del <fecha>» y la sección fija «Archivo de ediciones» enlaza todas las fechas; el índice es `/archivo/`. `build.py` lo impone solo (limpieza por fecha de URL, banner e índice): no lo desactives.
 - Antes de publicar, verifica en vivo portada y `/archivo/`: fecha de hoy arriba, cero tarjetas de otro día en portada y cada edición anterior con su fecha clara.
+
+
+## Auditoría 24 dic 2026 — reglas permanentes
+- Control al publicar: 100% de notas en su sección, 0 huérfanas, 0 alertas vencidas presentadas como vigentes. Cada bloque nuevo se sincroniza a portada, sección, Lo último, archivo y app desde el mismo inventario.
+- Alertas: verificar vigencia antes de publicar; mostrar hora del boletín oficial y vencimiento. Vencida = marcar «ALERTA VENCIDA».
+- Titulares: condicional si es advertencia/propuesta/demanda; población exacta según documento (solicitantes de asilo, no «asilados»).
+- Fuentes: caja de referencia rastreable (organismo/documento/fecha). Enlaces SOLO a fuentes oficiales gobierno/corte/agencia; nunca enlaces a otros medios ni abogados (no enviar tráfico).
+- Tarjetas: etiqueta visible «Imagen ilustrativa». Correcciones: campo Actualizado visible + dateModified.
+- Duplicados: relacionar versiones y explicar qué cambió; actualizar nota base si no hay novedad sustantiva.
+- Política y demás secciones: etiquetas cruzadas cuando corresponda; mínimo 3 verificadas por nicho al día.
+- Fechas/canonical: Lo último y Destacadas de hoy con fecha de hoy; cada edición canonical propio; archivo sin fechas duplicadas.
