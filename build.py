@@ -40,6 +40,8 @@ def texto(el):
 
 
 def escribir(ruta_rel, contenido):
+    if ruta_rel.endswith(".html") and "nl_fotos_reales" in globals():
+        contenido = nl_fotos_reales(contenido)
     ruta = os.path.join(SAL, ruta_rel)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as f:
@@ -196,6 +198,33 @@ def plantilla(soup, mapa, fecha=None):
                                 "(document.querySelector('link[rel=canonical]')||{}).href||location.href")
     return estilo, fuentes, str(cab), str(pie), comparte
 
+
+
+# NL_FOTOS_PUBLICAS 24 dic 2026 (auditoria Alieber): prohibida foto generica/IA
+# cuando exista foto publica real del rostro/lugar/equipo nombrado. Este mapa
+# reemplaza en cada build las 14 imagenes IA del bloque 11:40 ET por fotos
+# reales distintas con credito; tambien quita logos-badge repetidos en una
+# misma pagina (queda la primera aparicion). Regla permanente, no revertir.
+NL_FOTOS_PUBLICAS_1140={'01': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Headquarter_Red_Cross_Washington_03.jpg/960px-Headquarter_Red_Cross_Washington_03.jpg', 'Sede nacional de la Cruz Roja Americana en Washington, foto de archivo. Burkhard Mücke, CC BY-SA 4.0, vía Wikimedia Commons', 'Sede histórica de la Cruz Roja Americana en Washington.', 'Burkhard Mücke, CC BY-SA 4.0, vía Wikimedia Commons. Foto de archivo.'], '02': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/ICE_HSI_Special_Response_Team_%28SRT%29_San_Francisco_1.jpg/960px-ICE_HSI_Special_Response_Team_%28SRT%29_San_Francisco_1.jpg', 'Agente de ICE con insignias oficiales DHS/ICE, foto de archivo. U.S. Immigration and Customs Enforcement, dominio público, vía Wikimedia Commons', 'Agente de ICE en operativo, foto de archivo.', 'U.S. Immigration and Customs Enforcement, dominio público, vía Wikimedia Commons.'], '03': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Albert_Ramdin%2C_2012.jpg/960px-Albert_Ramdin%2C_2012.jpg', 'Albert Ramdin, secretario general de la OEA, foto de archivo. Juan Manuel Herrera/OAS, CC BY 2.0, vía Wikimedia Commons', 'Albert Ramdin, de la OEA, en Washington.', 'Juan Manuel Herrera/OAS, CC BY 2.0, vía Wikimedia Commons. Foto de archivo.'], '04': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Claudia_Sheinbaum_el_21_de_enero_de_2026.jpg/960px-Claudia_Sheinbaum_el_21_de_enero_de_2026.jpg', 'Claudia Sheinbaum en conferencia mañanera, foto de archivo vía Wikimedia Commons', 'Claudia Sheinbaum en conferencia mañanera.', 'Foto de archivo vía Wikimedia Commons.'], '05': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Donald_Trump_greets_Prime_Minister_of_Canada_Mark_Carney%2C_Tuesday%2C_May_6%2C_2025%2C_at_the_West_Wing_entrance_of_the_White_House.jpg/960px-Donald_Trump_greets_Prime_Minister_of_Canada_Mark_Carney%2C_Tuesday%2C_May_6%2C_2025%2C_at_the_West_Wing_entrance_of_the_White_House.jpg', 'Donald Trump recibe a Mark Carney en la Casa Blanca, foto oficial de archivo. Gabriel B Kotico, Casa Blanca, vía Wikimedia Commons', 'Donald Trump y Mark Carney en la Casa Blanca.', 'Foto oficial de la Casa Blanca por Gabriel B Kotico, vía Wikimedia Commons. Foto de archivo.'], '06': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Cerro_Havana_residential_street.jpg/960px-Cerro_Havana_residential_street.jpg', 'Calle del Cerro, La Habana, Cuba, foto de archivo. Jan Pešula, CC0, vía Wikimedia Commons', 'Calle del Cerro, en La Habana.', 'Jan Pešula, CC0, vía Wikimedia Commons. Foto de archivo.'], '07': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/El_Chipote._Nicaragua.jpg/960px-El_Chipote._Nicaragua.jpg', 'Liberación de detenidos en El Chipote, Nicaragua, foto de archivo. Jorge Mejía Peralta, CC BY, vía Wikimedia Commons', 'Liberación de detenidos en El Chipote, Nicaragua.', 'Jorge Mejía Peralta, CC BY, vía Wikimedia Commons. Foto de archivo.'], '08': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/NYers_Against_ICE_protest_2025-09-25_068.jpg/960px-NYers_Against_ICE_protest_2025-09-25_068.jpg', 'Manifestantes contra ICE con pancarta en Nueva York, foto de archivo. SWinxy, CC BY 4.0, vía Wikimedia Commons', 'Protesta contra ICE, foto de archivo.', 'SWinxy, CC BY 4.0, vía Wikimedia Commons. Foto de archivo.'], '09': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Eccles_Building_%2826088200676%29.jpg/960px-Eccles_Building_%2826088200676%29.jpg', 'Edificio Eccles de la Reserva Federal en Washington, foto oficial de archivo. Federalreserve, dominio público, vía Wikimedia Commons', 'Edificio Eccles de la Reserva Federal.', 'Federalreserve, dominio público, vía Wikimedia Commons. Foto de archivo.'], '10': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Cat_eating_from_a_bowl.jpg/960px-Cat_eating_from_a_bowl.jpg', 'Gato comiendo de su plato, foto de archivo. Andre Engels, CC BY 1.0, vía Wikimedia Commons', 'Gato comiendo de su plato.', 'Andre Engels, CC BY 1.0, vía Wikimedia Commons. Foto de archivo.'], '11': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Union_Square_Rain_%2850187045607%29.jpg/960px-Union_Square_Rain_%2850187045607%29.jpg', 'Union Square, Nueva York, bajo la lluvia, foto de archivo. TaurusEmerald, CC BY, vía Wikimedia Commons', 'Union Square, Nueva York, bajo la lluvia.', 'TaurusEmerald, CC BY, vía Wikimedia Commons. Foto de archivo.'], '12': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Seats_in_cholo.JPG/960px-Seats_in_cholo.JPG', 'Estadio Isidoro García de Mayagüez, casa de los Indios, foto de archivo. El Johnson, CC BY-SA 3.0, vía Wikimedia Commons', 'Estadio Isidoro García, casa de los Indios de Mayagüez.', 'El Johnson, CC BY-SA 3.0, vía Wikimedia Commons. Foto de archivo.'], '13': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Los_que_hacen_posible_el_juego.jpg/960px-Los_que_hacen_posible_el_juego.jpg', 'Estadio Antonio Herrera Gutiérrez de Barquisimeto, casa de Cardenales de Lara, foto de archivo. Davdomin, CC BY-SA 4.0, vía Wikimedia Commons', 'Estadio Antonio Herrera Gutiérrez, casa de Cardenales de Lara.', 'Davdomin, CC BY-SA 4.0, vía Wikimedia Commons. Foto de archivo.'], '14': ['https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Pernil.1.jpg/960px-Pernil.1.jpg', 'Pernil asado listo para servir en Navidad, foto de archivo. Ekem, CC BY-SA 4.0, vía Wikimedia Commons', 'Pernil asado listo para servir.', 'Ekem, CC BY-SA 4.0, vía Wikimedia Commons. Foto de archivo.']}
+def nl_fotos_reales(t):
+    for num,(url,alt,cap,cred) in NL_FOTOS_PUBLICAS_1140.items():
+        old="/img/ed6-1140-%s.svg"%num
+        if old not in t: continue
+        t=re.sub(r'<img alt="[^"]*"([^>]*?)src="'+re.escape(old)+r'"',
+                 lambda m:'<img alt="'+html.escape(alt,quote=True)+'"'+m.group(1)+'src="'+url+'"',t)
+        t=t.replace("https://www.notilatinos.com"+old,url).replace(old,url)
+        t=re.sub(r'(src="'+re.escape(url)+r'"[^>]*/><span class="etiqueta-ilustrativa">)Imagen ilustrativa(</span>)',r'\1Foto de archivo\2',t)
+        if "fig-heroe" in t:
+            t=re.sub(r'<figcaption>[^<]*<span class="credito">Imagen ilustrativa generada con IA\. NotiLatinos\.</span></figcaption>',
+                     "<figcaption>"+html.escape(cap)+' <span class="credito">'+html.escape(cred)+"</span></figcaption>",t,count=1)
+    seen=set(); out=[]; last=0
+    for m in re.finditer(r'<img [^>]*src="([^"]+)"[^>]*/>',t):
+        if "height:34px" in m.group(0) and m.group(1) in seen:
+            out.append(t[last:m.start()]); last=m.end()
+        else:
+            seen.add(m.group(1))
+    out.append(t[last:])
+    return re.sub(r'<span class="nl-logos"[^>]*></span>',"", "".join(out))
 
 # NL_MEJORAS 24 dic 2026: ticker, buscador visible, nav completa, videos propios.
 # Regla de imagen: rostro reconocible de la figura nombrada e identidad real
