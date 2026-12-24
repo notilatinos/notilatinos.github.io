@@ -161,7 +161,7 @@ def plantilla(soup, mapa, fecha=None):
     nav = cab.find("nav", attrs={"class": "nav"}) if cab is not None else None
     if nav is not None and not nav.find("a", href="/seccion/colombia/"):
         for ruta, txt in [("/seccion/colombia/","Colombia"),("/seccion/lo-ultimo/","Lo último"),
-                          ("/videos/","▶ Videos"),("/archivo/","Archivo")]:
+                          ("/#videos","▶ Videos"),("/archivo/","Archivo")]:
             a=s.new_tag("a", href=ruta); a.string=txt; nav.append(a)
     if cab is not None and not cab.find(attrs={"class":"nl-ticker"}):
         items=[]
@@ -753,6 +753,12 @@ def nl_ingles():
      ('Noticias latinas en EE.UU.','Latino news in the U.S.'),
      ('NotiLatinos: política, migración, deportes, economía, salud y más. Noticias para la comunidad latina en Estados Unidos.','NotiLatinos: politics, immigration, sports, economy, health and more. News for the Latino community in the United States.'),
      ('Ver más notas de hoy','See more of today\'s stories'),
+     ('noticias latinas en EE. UU.','Latino news in the U.S.'),('jueves December 24 de 2026','Thursday, December 24, 2026'),
+     ('Miércoles 23 de diciembre de 2026','Wednesday, December 23, 2026'),('Martes 22 de diciembre de 2026','Tuesday, December 22, 2026'),
+     ('Lunes 21 de diciembre de 2026','Monday, December 21, 2026'),('Domingo 20 de diciembre de 2026','Sunday, December 20, 2026'),
+     ('Sábado 19 de diciembre de 2026','Saturday, December 19, 2026'),
+     ('Las 7 noticias más destacadas','The 7 top stories'),('¡Feliz Navidad! De nuestra familia NotiLatinos a la tuya','Merry Christmas! From our NotiLatinos family to yours'),
+     ('¡ICE apunta a Houston!','ICE sets its sights on Houston!'),('7 noticias que sacuden la víspera de Navidad','7 stories shaking Christmas Eve'),
     ]
     SWITCH_CSS='<style id="nl-lang">.nl-lang{display:inline-flex;gap:6px;margin:8px}.nl-lang a{background:#f2b705;color:#17302c;font-weight:800;padding:6px 12px;border-radius:999px;text-decoration:none}.nl-lang a[aria-current]{background:#e70300;color:#fff}</style>'
     def switch(lang,es_path,en_path):
@@ -785,7 +791,11 @@ def nl_ingles():
         def rep(m):
             href=m.group(1)
             return f'<a href="{href}">{html.escape(TR[href][0])}</a>' if href in TR else m.group(0)
-        return re.sub(r'<a href="(/2026/[^"]+)">[^<]+</a>',rep,s)
+        s=re.sub(r'<a href="(/2026/[^"]+)">[^<]+</a>',rep,s)
+        def rep2(m):
+            href=m.group(1)
+            return m.group(0).replace(m.group(2),html.escape(TR[href][0])) if href in TR else m.group(0)
+        return re.sub(r'<a href="(/2026/[^"]+)">.*?<span class="ult-tit">(.*?)</span>',rep2,s,flags=re.S)
     def to_en(s,es_path,en_path,only_today=False):
         if only_today:
             s=re.sub(r'<article class="card">.*?</article>',
@@ -797,7 +807,7 @@ def nl_ingles():
         # nav/sections/app/archive to EN equivalents
         s=re.sub(r'href="/seccion/([a-z-]+)/"',r'href="/en/seccion/\1/"',s)
         s=s.replace('href="/archivo/"','href="/en/archivo/"').replace('href="/app/"','href="/en/app/"')
-        s=s.replace('href="/videos/"','href="/en/#videos"')
+        s=s.replace('href="/#videos"','href="/en/#videos"')
         s=re.sub(r'<link[^>]*rel="canonical"[^>]*>',f'<link href="{DOM}{en_path}" rel="canonical"/>',s,count=1)
         s=re.sub(r'(property="og:url" content=")[^"]*(")',rf'\g<1>{DOM}{en_path}\g<2>',s)
         s=add_switch(s,'en',es_path,en_path)
@@ -846,25 +856,6 @@ def nl_ingles():
         add+=f'<url><loc>{DOM}/en/seccion/colombia/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/seccion/politica/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/archivo/</loc><lastmod>2026-12-24</lastmod></url>'
         open(sm,'w',encoding='utf-8').write(x.replace('</urlset>',add+'</urlset>'))
     print('traducciones',len(TR))
-    # Sheinbaum foto publica real (orden Alieber 24 dic): nunca IA embellecida
-    _new='https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Claudia_Sheinbaum_durante_la_ceremonia_del_Grito_de_Independencia_2026.jpg/960px-Claudia_Sheinbaum_durante_la_ceremonia_del_Grito_de_Independencia_2026.jpg'
-    _alt='Claudia Sheinbaum durante la ceremonia del Grito de Independencia en Palacio Nacional, 15 de septiembre de 2026. Foto de archivo: EneasMx, CC BY, vía Wikimedia Commons'
-    for _root,_dirs,_files in os.walk(DOCS):
-        for _f in _files:
-            if not _f.endswith('.html'): continue
-            _p=os.path.join(_root,_f); _s=open(_p,encoding='utf-8').read(); _o=_s
-            _s=_s.replace('https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Claudia_Sheinbaum_con_la_banda_presidencial.jpg/500px-Claudia_Sheinbaum_con_la_banda_presidencial.jpg',_new)
-            _s=_s.replace('Claudia Sheinbaum con banda presidencial, foto de archivo. EneasMx, CC BY, vía Wikimedia Commons',_alt)
-            if 'sheinbaum-guarda-el-secreto' in _p:
-                _s=re.sub(r'<img alt="Mesa de negociación[^>]*src="[^"]*ed6-0940-04\.svg"[^>]*/>',f'<img alt="{_alt}" height="640" src="{_new}" width="960"/>',_s)
-                _s=_s.replace('Negociación comercial, escena ilustrativa.','Claudia Sheinbaum, presidenta de México, en Palacio Nacional.')
-            if _s!=_o: open(_p,'w',encoding='utf-8').write(_s)
 
 if __name__ == "__main__":
     main()
-
-# NL_SENSACION 24 dic 2026 (orden Alieber): portada con sensación profesional:
-# hero grande del titular, ticker, rostros reales/identidad equipos, /videos/
-# con YouTube propio incrustado y miniaturas reales. Nunca sección Videos vacía,
-# nunca imagen genérica si hay foto real oficial/libre con crédito. Sin Donar.
-NL_SENSACION_CSS = """<style id="nl-sensacion">.nl-hero{background:linear-gradient(135deg,#071e2b 55%,#b30000);color:#fff;border-radius:16px;padding:26px;margin:18px 0}.nl-hero h2{font-size:clamp(34px,5.5vw,64px);line-height:.95;text-transform:uppercase}.nl-hero .btn{display:inline-block;background:#f5c400;color:#071e2b;font-weight:900;padding:12px 18px;border-radius:999px;text-decoration:none}</style>"""
