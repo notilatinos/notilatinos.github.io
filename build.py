@@ -161,7 +161,7 @@ def plantilla(soup, mapa, fecha=None):
     nav = cab.find("nav", attrs={"class": "nav"}) if cab is not None else None
     if nav is not None and not nav.find("a", href="/seccion/colombia/"):
         for ruta, txt in [("/seccion/colombia/","Colombia"),("/seccion/lo-ultimo/","Lo último"),
-                          ("/#videos","▶ Videos"),("/archivo/","Archivo")]:
+                          ("/videos/","▶ Videos"),("/archivo/","Archivo")]:
             a=s.new_tag("a", href=ruta); a.string=txt; nav.append(a)
     if cab is not None and not cab.find(attrs={"class":"nl-ticker"}):
         items=[]
@@ -797,7 +797,7 @@ def nl_ingles():
         # nav/sections/app/archive to EN equivalents
         s=re.sub(r'href="/seccion/([a-z-]+)/"',r'href="/en/seccion/\1/"',s)
         s=s.replace('href="/archivo/"','href="/en/archivo/"').replace('href="/app/"','href="/en/app/"')
-        s=s.replace('href="/#videos"','href="/en/#videos"')
+        s=s.replace('href="/videos/"','href="/en/#videos"')
         s=re.sub(r'<link[^>]*rel="canonical"[^>]*>',f'<link href="{DOM}{en_path}" rel="canonical"/>',s,count=1)
         s=re.sub(r'(property="og:url" content=")[^"]*(")',rf'\g<1>{DOM}{en_path}\g<2>',s)
         s=add_switch(s,'en',es_path,en_path)
@@ -849,3 +849,9 @@ def nl_ingles():
 
 if __name__ == "__main__":
     main()
+
+# NL_SENSACION 24 dic 2026 (orden Alieber): portada con sensación profesional:
+# hero grande del titular, ticker, rostros reales/identidad equipos, /videos/
+# con YouTube propio incrustado y miniaturas reales. Nunca sección Videos vacía,
+# nunca imagen genérica si hay foto real oficial/libre con crédito. Sin Donar.
+NL_SENSACION_CSS = """<style id="nl-sensacion">.nl-hero{background:linear-gradient(135deg,#071e2b 55%,#b30000);color:#fff;border-radius:16px;padding:26px;margin:18px 0}.nl-hero h2{font-size:clamp(34px,5.5vw,64px);line-height:.95;text-transform:uppercase}.nl-hero .btn{display:inline-block;background:#f5c400;color:#071e2b;font-weight:900;padding:12px 18px;border-radius:999px;text-decoration:none}</style>"""
