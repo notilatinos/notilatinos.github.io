@@ -438,6 +438,7 @@ def pagina(tpl, *, titulo, desc, canon, cuerpo, activa="", imagen=None,
 {fuentes}
 {estilo}
 {NL_CSS}
+<link rel="stylesheet" href="/img/nl-editorial.css">
 {extra_head}{ld_txt}
 {APP_HEAD}
 <meta name="google-adsense-account" content="ca-pub-6519720945456031">
@@ -548,6 +549,14 @@ def banner_archivo(fecha):
 # ------------------------------------------------------------------ build
 def main():
     eds = cargar_ediciones()
+    # A normal build deletes docs. Never do so if already-published editions lack a source file.
+    source_dates = {f.isoformat() for f, _ in eds}
+    public_dates = {os.path.join(*os.path.relpath(p, SAL).split(os.sep)[:3]).replace(os.sep, "-")
+                    for p in glob.glob(os.path.join(SAL, "20[0-9][0-9]", "*", "*", "*", "index.html"))}
+    missing = sorted(public_dates - source_dates)
+    if missing:
+        raise SystemExit("BUILD SAFETY: public editions without source: " + ", ".join(missing)
+                         + ". Restore the original source before rebuilding docs.")
     notas, mapas = construir_registro(eds)
     if os.path.isdir(SAL):
         shutil.rmtree(SAL)
