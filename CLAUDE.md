@@ -180,3 +180,7 @@ problema (cuenta bloqueada, red desconectada, saldo de Composio bajo).
 - Portada profesional permanente: ticker «Últimas noticias», buscador visible,
   secciones completas en la nav y bloque de videos del canal propio @NotiLatinos.
   Referencia de nivel: otros periódicos latinos; sin copiar marca ni contenido.
+
+
+## Inglés (NL_INGLES, 24 dic 2026)
+Switch English/Español visible en cabecera y versión /en/ (portada, secciones, ticker, buscador, videos, archivo, app) generada en cada build desde traducciones-en.json. Sin Donar. Cada nota nueva lleva su traducción fiel de titular y bajada en ese mapa; la nota completa enlaza a la versión en español indicándolo. Canonical propio y hreflang es/en/x-default.

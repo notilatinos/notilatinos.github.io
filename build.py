@@ -717,8 +717,135 @@ def main():
     escribir("ads.txt", "google.com, pub-6519720945456031, DIRECT, f08c47fec0942fa0\n")
     escribir("CNAME", "www.notilatinos.com\n")
     escribir(".nojekyll", "")
+    nl_ingles()
     print(f"Listo: {len(notas)} notas, {len(eds)} ediciones, portada del {hoy}.")
 
+
+# NL_INGLES 24 dic 2026: switch English/Espanol + /en/ en cada build. Sin Donar.
+# Titulares nuevos: anadir su traduccion fiel a traducciones-en.json (href->[titulo,bajada]).
+def nl_ingles():
+    #!/usr/bin/env python3
+    # NL_INGLES 24 dic 2026: version en ingles /en/ de NotiLatinos.
+    # Sin Donar. Traduce interfaz + titulares/resumenes del mapa
+    # traducciones-en.json (href -> [titulo_en, bajada_en]); las notas completas
+    # enlazan a la nota en espanol, indicado en el boton. Rostros/imagenes intactos.
+    import os, re, json, html, glob
+    BASE=os.path.dirname(os.path.abspath(__file__)); OUT=BASE; DOCS=os.path.join(OUT,'docs')
+    DOM='https://www.notilatinos.com'
+    TR={k:tuple(v) for k,v in json.load(open(os.path.join(BASE,'traducciones-en.json'),encoding='utf-8')).items()} if os.path.exists(os.path.join(BASE,'traducciones-en.json')) else {}
+    UI=[
+     ('ÚLTIMAS NOTICIAS','LATEST NEWS'),('¡Feliz Navidad! Gracias por acompañarnos — NotiLatinos','Merry Christmas! Thank you for being with us — NotiLatinos'),
+     ('Buscar noticias por tema, país o fecha…','Search news by topic, country or date…'),('Buscar noticias','Search news'),
+     ('Acerca de NotiLatinos: ','About NotiLatinos: '),
+     ('somos un periódico digital en español para la comunidad latina en Estados Unidos, con la inmigración como tema central. ','we are a digital newspaper for the Latino community in the United States, with immigration at its core. Read today in English; full stories are in Spanish. '),
+     ('Quiénes somos','About us'),('Contacto','Contact'),('Archivo de ediciones','Edition archive'),('Archivo','Archive'),
+     ('Normas editoriales','Editorial standards'),('App y suscripción','App & subscription'),('Política de privacidad','Privacy policy'),('Términos de uso','Terms of use'),
+     ('Lo último','Latest'),('Ver sección','View section'),('Leer la nota','Read the full story (in Spanish)'),
+     ('Imagen ilustrativa','Illustrative image'),('Foto de archivo','File photo'),
+     ('▶ Videos NotiLatinos','▶ NotiLatinos Videos'),('Del canal oficial @NotiLatinos. Lee las notas completas en esta portada.','From the official @NotiLatinos channel. Read the full stories on this front page.'),
+     ('Del canal oficial de YouTube @NotiLatinos. Lee las notas completas en esta portada.','From the official @NotiLatinos YouTube channel. Read the full stories on this front page.'),
+     ('Estados Unidos','United States'),('Migración','Immigration'),('Economía','Economy'),('Deportes','Sports'),('Justicia','Justice'),('Salud','Health'),('Clima','Weather'),('Política','Politics'),
+     ('Edición N.º','Edition No.'),('Actualización','Update'),('Jueves 24 de diciembre de 2026','Thursday, December 24, 2026'),
+     ('24 de diciembre','December 24'),('24 dic','Dec 24'),('a. m.','a.m.'),('p. m.','p.m.'),
+     ('Cada edición queda guardada con su fecha. Las noticias de días anteriores no se presentan como de hoy.','Every edition is saved with its date. News from previous days is never presented as today\'s.'),
+     ('Ver el archivo completo por fecha →','See the full archive by date →'),
+     ('¿Tienes una noticia o un caso que el periódico debe contar? Escríbenos.','Have a story or a case the newspaper should tell? Write to us.'),
+     ('Noticias latinas en EE.UU.','Latino news in the U.S.'),
+     ('NotiLatinos: política, migración, deportes, economía, salud y más. Noticias para la comunidad latina en Estados Unidos.','NotiLatinos: politics, immigration, sports, economy, health and more. News for the Latino community in the United States.'),
+     ('Ver más notas de hoy','See more of today\'s stories'),
+    ]
+    SWITCH_CSS='<style id="nl-lang">.nl-lang{display:inline-flex;gap:6px;margin:8px}.nl-lang a{background:#f2b705;color:#17302c;font-weight:800;padding:6px 12px;border-radius:999px;text-decoration:none}.nl-lang a[aria-current]{background:#e70300;color:#fff}</style>'
+    def switch(lang,es_path,en_path):
+        cur_es=' aria-current="true"' if lang=='es' else ''; cur_en=' aria-current="true"' if lang=='en' else ''
+        return (f'<nav class="nl-lang" aria-label="Language / Idioma"><a href="{es_path}" hreflang="es"{cur_es}>Español</a>'
+                f'<a href="{en_path}" hreflang="en"{cur_en}>English</a></nav>')
+    def hreflang(s,es_path,en_path):
+        s=re.sub(r'<link[^>]+hreflang=[^>]+>','',s)
+        tags=(f'<link rel="alternate" hreflang="es" href="{DOM}{es_path}"/>'
+              f'<link rel="alternate" hreflang="en" href="{DOM}{en_path}"/>'
+              f'<link rel="alternate" hreflang="x-default" href="{DOM}{es_path}"/>')
+        return s.replace('</head>',tags+'</head>',1)
+    def add_switch(s,lang,es_path,en_path):
+        if 'nl-lang' not in s:
+            s=s.replace('</head>',SWITCH_CSS+'</head>',1)
+            s=s.replace('</header>',switch(lang,es_path,en_path)+'</header>',1)
+        return hreflang(s,es_path,en_path)
+    def translate_cards(s):
+        def rep(m):
+            a=m.group(0); hm=re.search(r'<h3><a href="([^"]+)">',a)
+            if not hm or hm.group(1) not in TR: return a
+            t,b=TR[hm.group(1)]
+            a=re.sub(r'(<h3><a href="[^"]+">).*?(</a></h3>)',lambda x:x.group(1)+html.escape(t)+x.group(2),a,flags=re.S)
+            a=re.sub(r'(<p class="card-bajada">).*?(</p>)',lambda x:x.group(1)+html.escape(b)+x.group(2),a,flags=re.S)
+            a=re.sub(r'aria-label="[^"]*"',f'aria-label="{html.escape(t,quote=True)}"',a,count=1)
+            return a
+        return re.sub(r'<article class="card">.*?</article>',rep,s,flags=re.S)
+    def translate_ticker(s):
+        # ticker links text = headline ES; replace by map via href
+        def rep(m):
+            href=m.group(1)
+            return f'<a href="{href}">{html.escape(TR[href][0])}</a>' if href in TR else m.group(0)
+        return re.sub(r'<a href="(/2026/[^"]+)">[^<]+</a>',rep,s)
+    def to_en(s,es_path,en_path,only_today=False):
+        if only_today:
+            s=re.sub(r'<article class="card">.*?</article>',
+                     lambda m:m.group(0) if '/2026/12/24/' in m.group(0) else '',s,flags=re.S)
+        s=translate_cards(s); s=translate_ticker(s)
+        for a,b in UI: s=s.replace(a,b)
+        s=s.replace('<html lang="es">','<html lang="en">')
+        s=s.replace('content="es_US"','content="en_US"')
+        # nav/sections/app/archive to EN equivalents
+        s=re.sub(r'href="/seccion/([a-z-]+)/"',r'href="/en/seccion/\1/"',s)
+        s=s.replace('href="/archivo/"','href="/en/archivo/"').replace('href="/app/"','href="/en/app/"')
+        s=s.replace('href="/#videos"','href="/en/#videos"')
+        s=re.sub(r'<link[^>]*rel="canonical"[^>]*>',f'<link href="{DOM}{en_path}" rel="canonical"/>',s,count=1)
+        s=re.sub(r'(property="og:url" content=")[^"]*(")',rf'\g<1>{DOM}{en_path}\g<2>',s)
+        s=add_switch(s,'en',es_path,en_path)
+        return s
+    pages=[('docs/index.html','/','/en/',False),('docs/app/index.html','/app/','/en/app/',True)]
+    for f in sorted(glob.glob(os.path.join(DOCS,'seccion','*','index.html'))):
+        slug=os.path.basename(os.path.dirname(f))
+        pages.append((f'docs/seccion/{slug}/index.html',f'/seccion/{slug}/',f'/en/seccion/{slug}/',True))
+    for rel,es,en,only in pages:
+        p=os.path.join(OUT,rel); s=open(p,encoding='utf-8').read()
+        # ES: switch + hreflang
+        open(p,'w',encoding='utf-8').write(add_switch(s,'es',es,en))
+        dest=os.path.join(DOCS,en.strip('/'),'index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
+        open(dest,'w',encoding='utf-8').write(to_en(s,es,en,only))
+        print('EN',en)
+    # Colombia y Politica EN desde tarjetas de portada
+    index=open(os.path.join(DOCS,'index.html'),encoding='utf-8').read()
+    cards={}
+    for a in re.findall(r'<article class="card">.*?</article>',index,re.S):
+        m=re.search(r'<h3><a href="([^"]+)">',a)
+        if m: cards[m.group(1)]=a
+    def seccion_en(slug,titulo,hrefs):
+        body=''.join(cards[h] for h in hrefs if h in cards)
+        s=re.sub(r'<main.*?</main>',f'<main class="cont"><h1>{titulo}</h1><p>Today\'s stories in English. Full stories are in Spanish.</p><div class="grid">{body}</div></main>',index,flags=re.S)
+        if '<main' not in index:
+            s=index.replace('</header>',f'</header><main class="cont"><h1>{titulo}</h1><div class="grid">{body}</div></main>',1)
+        dest=os.path.join(DOCS,'en','seccion',slug,'index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
+        open(dest,'w',encoding='utf-8').write(to_en(s,f'/seccion/{slug}/',f'/en/seccion/{slug}/'))
+        print('EN seccion',slug,len(body))
+    col=[h for h in cards if any(k in cards[h] for k in ('Colombia','Petro','Bogotá','Boca de Uchire'))]
+    pol=[h for h in cards if any(k in cards[h] for k in ('Mar-a-Lago','Sandra Torres','LEY AGRÍCOLA','Petro'))]
+    seccion_en('colombia','Colombia',col); seccion_en('politica','Politics',pol)
+    # Archivo EN
+    eds=[('Thursday, December 24, 2026 · Edition No. 6','/'),('Wednesday, December 23, 2026 · Edition No. 5','/edicion/2026-12-23/'),
+    ('Tuesday, December 22, 2026 · Edition No. 4','/edicion/2026-12-22/'),('Monday, December 21, 2026 · Edition No. 3','/edicion/2026-12-21/'),
+    ('Sunday, December 20, 2026 · Edition No. 2','/edicion/2026-12-20/'),('Saturday, December 19, 2026 · Edition No. 1','/edicion/2026-12-19/')]
+    items=''.join(f'<li><a href="{u}">{t}</a></li>' for t,u in eds)
+    s=re.sub(r'<main.*?</main>',f'<main class="cont"><h1>Edition archive</h1><p>Every edition is saved with its date. Past editions are in Spanish and are never presented as today\'s news.</p><ul>{items}</ul></main>',index,flags=re.S)
+    dest=os.path.join(DOCS,'en','archivo','index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
+    open(dest,'w',encoding='utf-8').write(to_en(s,'/archivo/','/en/archivo/'))
+    print('EN archivo')
+    # sitemap: anadir EN
+    sm=os.path.join(DOCS,'sitemap.xml'); x=open(sm,encoding='utf-8').read()
+    if '/en/' not in x:
+        add=''.join(f'<url><loc>{DOM}{en}</loc><lastmod>2026-12-24</lastmod></url>' for _,_,en,_ in pages)
+        add+=f'<url><loc>{DOM}/en/seccion/colombia/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/seccion/politica/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/archivo/</loc><lastmod>2026-12-24</lastmod></url>'
+        open(sm,'w',encoding='utf-8').write(x.replace('</urlset>',add+'</urlset>'))
+    print('traducciones',len(TR))
 
 if __name__ == "__main__":
     main()
