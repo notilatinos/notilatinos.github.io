@@ -514,6 +514,60 @@ def limpiar_portada(port, fecha, es_hoy):
             sec.decompose()
 
 
+def tarjeta_actual(n):
+    """Card from today's canonical article (never recycled from an old section)."""
+    art = n["art"]
+    im = art.select_one(".fig-heroe img") or art.find("img")
+    label = texto(art.select_one(".fig-heroe .etiqueta-ilustrativa")) or "Imagen ilustrativa"
+    title = html.escape(n["titulo"])
+    u = html.escape(n["url"], quote=True)
+    desc = html.escape(n.get("desc") or texto(art.select_one(".bajada")))
+    kicker = html.escape(n.get("kicker") or n["seccion"])
+    source = html.escape(im.get("src", ""), quote=True) if im else ""
+    alt = html.escape(im.get("alt", n["titulo"]), quote=True) if im else title
+    visual = f'<img src="{source}" alt="{alt}" loading="lazy" decoding="async"/><span class="etiqueta-ilustrativa">{html.escape(label)}</span>' if source else ""
+    return (f'<article class="card"><a class="card-img" href="{u}" aria-label="{title}">{visual}'
+            f'<span class="kicker">{kicker}</span></a><div class="card-body"><h3><a href="{u}">{title}</a></h3>'
+            f'<p class="card-bajada">{desc}</p><a class="btn" href="{u}">Leer la nota →</a></div></article>')
+
+
+def minuto_nota(n):
+    time = n["art"].select_one(".firma time[datetime]")
+    stamp = time.get("datetime", "") if time else ""
+    try:
+        d = dt.datetime.fromisoformat(stamp)
+        return d.timestamp() if d.tzinfo else 0
+    except ValueError:
+        return 0
+
+
+def seccion_actual(p, nombre, fecha, notas):
+    """Keep the section header but replace historical body with current date only."""
+    if nombre == "contacto":
+        return
+    actuales = [n for n in notas if n["fecha"] == fecha and
+                (nombre == "lo-ultimo" or n["seccion"] == nombre)]
+    actuales.sort(key=minuto_nota, reverse=True)
+    cab = p.select_one(".pagina-cab")
+    if not cab:
+        return
+    for child in list(p.children):
+        if child is not cab:
+            child.extract()
+    meta = cab.select_one(".pagina-meta")
+    if meta:
+        meta.string = f"{len(actuales)} noticias · {fecha_larga(fecha)}"
+    tit = f"Hoy · {fecha.day} de {MESES[fecha.month - 1]}"
+    cuerpo = f'<h2 class="sub-seccion">{tit}</h2>'
+    if actuales:
+        cuerpo += '<div class="fila-4">' + "".join(tarjeta_actual(n) for n in actuales) + '</div>'
+    else:
+        cuerpo += '<p>Por ahora no hay novedades verificadas en esta sección. Consulta las ediciones anteriores en el archivo.</p>'
+    cuerpo += '<p class="pagina-meta"><a href="/archivo/">Consultar noticias de fechas anteriores en el archivo →</a></p>'
+    for node in list(BeautifulSoup(cuerpo, "lxml").body.contents):
+        p.append(node.extract())
+
+
 def bloque_archivo(eds, actual):
     """Sección fija «Archivo de ediciones» con enlace a cada fecha."""
     hoy = eds[-1][0]
@@ -625,6 +679,11 @@ def render(eds, notas, mapas):
         n["desc"], n["imagen"] = bajada, imagen
         n["kicker"] = texto(art.select_one(".nota-kicker")) or n["seccion"]
         pub = dt.datetime.combine(n["fecha"], dt.time(5, 0)).isoformat() + "-05:00"
+        # Preserve legacy metadata; new notes carry the actual explicit timestamp.
+        if n["slug"].startswith("d25-dot-"):
+            stamp = art.select_one(".firma time[datetime]")
+            if stamp:
+                pub = stamp["datetime"]
         ld = {"@context": "https://schema.org", "@type": "NewsArticle",
               "headline": n["titulo"][:110], "description": bajada,
               "datePublished": pub, "dateModified": pub,
@@ -657,8 +716,17 @@ def render(eds, notas, mapas):
         sec.decompose()
     # Fechas claras: fuera tarjetas/enlaces de otro día y bloques vacíos.
     limpiar_portada(port, f_hoy, es_hoy=True)
-    _secs=port.find_all("section", recursive=False)
-    if _secs: _secs[0].insert_after(BeautifulSoup(nl_videos_html(), "lxml").body.section.extract())
+    # All current news before video embeds, so mobile readers see the day's full edition.
+    seen_urls = set()
+    for card in list(port.select("article.card")):
+        a = card.select_one("h3 a[href]")
+        u = a.get("href") if a else None
+        if u and u in seen_urls:
+            card.decompose()
+        elif u:
+            seen_urls.add(u)
+    limpiar_portada(port, f_hoy, es_hoy=True)
+    port.append(BeautifulSoup(nl_videos_html(), "lxml").body.section.extract())
     port.append(BeautifulSoup(bloque_archivo(eds, f_hoy), "lxml").body.section.extract())
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
     desc_portada = ("NotiLatinos: política, migración, deportes, economía, salud y más. "
@@ -691,6 +759,7 @@ def render(eds, notas, mapas):
     for pg in s_hoy.select("div.pagina[id^=pagina-]"):
         nombre = pg["id"][len("pagina-"):]
         p = copy.copy(pg); reescribir(p, mapa); p.attrs.pop("hidden", None)
+        seccion_actual(p, nombre, f_hoy, notas)
         h1 = texto(p.find("h1")) or nombre.title()
         d = texto(p.select_one(".pagina-desc")) or desc_portada
         ruta = "contacto/" if nombre == "contacto" else f"seccion/{nombre}/"
@@ -719,6 +788,13 @@ def render(eds, notas, mapas):
         p = copy.copy(s.find(id="portada")); reescribir(p, m); p.attrs.pop("hidden", None)
         limpiar_portada(p, f, es_hoy=False)
         p.insert(0, BeautifulSoup(banner_archivo(f), "lxml").body.section.extract())
+        # Complete dated archive: every canonical article for this date remains discoverable.
+        historical = [n for n in notas if n["fecha"] == f]
+        historical.sort(key=lambda n: (n["seccion"], n["titulo"]))
+        index = ('<section class="bloque"><h2 class="bloque-titulo">Todas las notas de esta edición</h2><ul>'
+                 + "".join(f'<li><a href="{n["url"]}">{html.escape(n["titulo"])}</a> · {html.escape(n["kicker"])}</li>' for n in historical)
+                 + '</ul></section>')
+        p.append(BeautifulSoup(index, "lxml").body.section.extract())
         p.append(BeautifulSoup(bloque_archivo(eds, f), "lxml").body.section.extract())
         ruta = f"edicion/{f.isoformat()}/"
         escribir(ruta + "index.html",
@@ -823,7 +899,7 @@ def nl_ingles(f_hoy, edition_dates):
      ('Quiénes somos','About us'),('Contacto','Contact'),('Archivo de ediciones','Edition archive'),('Archivo','Archive'),
      ('Normas editoriales','Editorial standards'),('App y suscripción','App & subscription'),('Política de privacidad','Privacy policy'),('Términos de uso','Terms of use'),
      ('Lo último','Latest'),('Ver sección','View section'),('Leer la nota','Read the full story (in Spanish)'),
-     ('Imagen ilustrativa','Illustrative image'),('Foto de archivo','File photo'),
+     ('Imagen ilustrativa','Illustrative image'),('Foto de archivo','File photo'),('Gráfico editorial','Editorial graphic'),('Consultar noticias de fechas anteriores en el archivo →','Browse earlier editions in the archive →'),('Por ahora no hay novedades verificadas en esta sección. Consulta las ediciones anteriores en el archivo.','No verified new stories in this section yet. Browse earlier editions in the archive.'),('noticias ·','stories ·'),
      ('▶ Videos NotiLatinos','▶ NotiLatinos Videos'),('Del canal oficial @NotiLatinos. Lee las notas completas en esta portada.','From the official @NotiLatinos channel. Read the full stories on this front page.'),
      ('Del canal oficial de YouTube @NotiLatinos. Lee las notas completas en esta portada.','From the official @NotiLatinos YouTube channel. Read the full stories on this front page.'),
      ('Estados Unidos','United States'),('Migración','Immigration'),('Economía','Economy'),('Deportes','Sports'),('Justicia','Justice'),('Salud','Health'),('Clima','Weather'),('Política','Politics'),
