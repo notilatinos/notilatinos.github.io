@@ -11,7 +11,7 @@ Cada nota recibe su propia dirección permanente:
 con su título, descripción, foto para redes, datos para Google News,
 sitemap y RSS. Los enlaces viejos con "#/nota/..." se redirigen solos.
 """
-import copy, datetime as dt, glob, html, json, os, re, shutil, unicodedata
+import copy, datetime as dt, glob, html, json, os, re, shutil, unicodedata, tempfile
 from email.utils import format_datetime
 from bs4 import BeautifulSoup
 
@@ -78,10 +78,16 @@ def construir_registro(eds):
             h1 = art.find("h1")
             titulo = texto(h1)
             clave = norm(titulo)
-            if clave in por_titulo:
+            permalink = art.get("data-permalink")
+            if permalink:
+                if not re.fullmatch(rf"/{fecha:%Y/%m/%d}/[a-z0-9-]+/", permalink):
+                    raise SystemExit(f"BUILD SAFETY: invalid saved permalink {permalink}")
+                if permalink in usadas:
+                    raise SystemExit(f"BUILD SAFETY: duplicate saved permalink {permalink}")
+            elif clave in por_titulo:
                 mapa[slug] = por_titulo[clave]["url"]
                 continue
-            base = f"/{fecha:%Y/%m/%d}/{slugify(titulo)}/"
+            base = permalink or f"/{fecha:%Y/%m/%d}/{slugify(titulo)}/"
             url, i = base, 2
             while url in usadas:
                 url = base[:-1] + f"-{i}/"; i += 1
@@ -548,6 +554,7 @@ def banner_archivo(fecha):
 
 # ------------------------------------------------------------------ build
 def main():
+    global SAL
     eds = cargar_ediciones()
     # A normal build deletes docs. Never do so if already-published editions lack a source file.
     source_dates = {f.isoformat() for f, _ in eds}
@@ -558,19 +565,56 @@ def main():
         raise SystemExit("BUILD SAFETY: public editions without source: " + ", ".join(missing)
                          + ". Restore the original source before rebuilding docs.")
     notas, mapas = construir_registro(eds)
-    if os.path.isdir(SAL):
-        shutil.rmtree(SAL)
+    published_urls = {"/" + os.path.relpath(os.path.dirname(p), SAL).replace(os.sep, "/") + "/"
+                      for p in glob.glob(os.path.join(SAL, "20[0-9][0-9]", "*", "*", "*", "index.html"))}
+    source_urls = {n["url"] for n in notas}
+    lost = sorted(published_urls - source_urls)
+    if lost:
+        raise SystemExit(f"BUILD SAFETY: {len(lost)} published URLs absent from source: "
+                         + ", ".join(lost[:8]) + ". Restore their exact permalinks before rebuilding.")
+    final = SAL
+    old_paths = {os.path.relpath(p, final) for p in glob.glob(os.path.join(final, "**", "index.html"), recursive=True)}
+    work = tempfile.mkdtemp(prefix=".nl-build-", dir=RAIZ)
+    stage = os.path.join(work, "docs")
+    backup = os.path.join(work, "previous")
+    SAL = stage
+    committed = False
+    try:
+        render(eds, notas, mapas)
+        from herramientas import modernizar
+        modernizar.DOC = __import__("pathlib").Path(stage)
+        modernizar.main()
+        absent = sorted(p for p in old_paths if not os.path.isfile(os.path.join(stage, p)))
+        if absent:
+            raise SystemExit(f"BUILD SAFETY: {len(absent)} published pages would disappear: " + ", ".join(absent[:8]))
+        if os.path.isdir(final):
+            os.replace(final, backup)
+        try:
+            os.replace(stage, final)
+        except BaseException:
+            if os.path.isdir(backup):
+                os.replace(backup, final)
+            raise
+        committed = True
+    finally:
+        SAL = final
+        if committed or not os.path.isdir(backup):
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def render(eds, notas, mapas):
     os.makedirs(SAL)
     shutil.copytree(os.path.join(RAIZ, "img"), os.path.join(SAL, "img"))
     if os.path.isdir(os.path.join(RAIZ, "videos")):
         shutil.copytree(os.path.join(RAIZ, "videos"), os.path.join(SAL, "videos"))
     idx_ed = {f: i for i, (f, _) in enumerate(eds)}
+    article_templates = {f: plantilla(s, mapas[i], f) for i, (f, s) in enumerate(eds)}
 
     # --- notas, cada una con su página
     for n in notas:
         i = idx_ed[n["fecha"]]
         mapa = mapas[i]
-        tpl = plantilla(n["soup"], mapa, n["fecha"])
+        tpl = article_templates[n["fecha"]]
         art = copy.copy(n["art"])
         reescribir(art, mapa)
         del art["hidden"]
@@ -755,20 +799,20 @@ def main():
     escribir("ads.txt", "google.com, pub-6519720945456031, DIRECT, f08c47fec0942fa0\n")
     escribir("CNAME", "www.notilatinos.com\n")
     escribir(".nojekyll", "")
-    nl_ingles()
+    nl_ingles(f_hoy, [f for f, _ in eds])
     print(f"Listo: {len(notas)} notas, {len(eds)} ediciones, portada del {hoy}.")
 
 
 # NL_INGLES 24 dic 2026: switch English/Espanol + /en/ en cada build. Sin Donar.
 # Titulares nuevos: anadir su traduccion fiel a traducciones-en.json (href->[titulo,bajada]).
-def nl_ingles():
+def nl_ingles(f_hoy, edition_dates):
     #!/usr/bin/env python3
     # NL_INGLES 24 dic 2026: version en ingles /en/ de NotiLatinos.
     # Sin Donar. Traduce interfaz + titulares/resumenes del mapa
     # traducciones-en.json (href -> [titulo_en, bajada_en]); las notas completas
     # enlazan a la nota en espanol, indicado en el boton. Rostros/imagenes intactos.
     import os, re, json, html, glob
-    BASE=os.path.dirname(os.path.abspath(__file__)); OUT=BASE; DOCS=os.path.join(OUT,'docs')
+    BASE=os.path.dirname(os.path.abspath(__file__)); DOCS=SAL; OUT=DOCS
     DOM='https://www.notilatinos.com'
     TR={k:tuple(v) for k,v in json.load(open(os.path.join(BASE,'traducciones-en.json'),encoding='utf-8')).items()} if os.path.exists(os.path.join(BASE,'traducciones-en.json')) else {}
     UI=[
@@ -838,8 +882,15 @@ def nl_ingles():
     def to_en(s,es_path,en_path,only_today=False):
         if only_today:
             s=re.sub(r'<article class="card[^"]*">.*?</article>',
-                     lambda m:m.group(0) if '/2026/12/24/' in m.group(0) else '',s,flags=re.S)
+                     lambda m:m.group(0) if f'/{f_hoy:%Y/%m/%d}/' in m.group(0) else '',s,flags=re.S)
         s=translate_cards(s); s=translate_ticker(s)
+        es_days = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
+        en_days = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+        en_months = "January February March April May June July August September October November December".split()
+        for f in edition_dates:
+            full_es = f"{es_days[f.weekday()]} {f.day} de {MESES[f.month-1]} de {f.year}"
+            full_en = f"{en_days[f.weekday()]}, {en_months[f.month-1]} {f.day}, {f.year}"
+            s = re.sub(re.escape(full_es), lambda _: full_en, s, flags=re.I)
         for a,b in UI: s=s.replace(a,b)
         s=s.replace('<html lang="es">','<html lang="en">')
         s=s.replace('content="es_US"','content="en_US"')
@@ -851,10 +902,10 @@ def nl_ingles():
         s=re.sub(r'(property="og:url" content=")[^"]*(")',rf'\g<1>{DOM}{en_path}\g<2>',s)
         s=add_switch(s,'en',es_path,en_path)
         return s
-    pages=[('docs/index.html','/','/en/',False),('docs/app/index.html','/app/','/en/app/',True)]
+    pages=[('index.html','/','/en/',False),('app/index.html','/app/','/en/app/',True)]
     for f in sorted(glob.glob(os.path.join(DOCS,'seccion','*','index.html'))):
         slug=os.path.basename(os.path.dirname(f))
-        pages.append((f'docs/seccion/{slug}/index.html',f'/seccion/{slug}/',f'/en/seccion/{slug}/',True))
+        pages.append((f'seccion/{slug}/index.html',f'/seccion/{slug}/',f'/en/seccion/{slug}/',True))
     for rel,es,en,only in pages:
         p=os.path.join(OUT,rel); s=open(p,encoding='utf-8').read()
         # ES: switch + hreflang
@@ -862,27 +913,15 @@ def nl_ingles():
         dest=os.path.join(DOCS,en.strip('/'),'index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
         open(dest,'w',encoding='utf-8').write(to_en(s,es,en,only))
         print('EN',en)
-    # Colombia y Politica EN desde tarjetas de portada
     index=open(os.path.join(DOCS,'index.html'),encoding='utf-8').read()
-    cards={}
-    for a in re.findall(r'<article class="card">.*?</article>',index,re.S):
-        m=re.search(r'<h3><a href="([^"]+)">',a)
-        if m: cards[m.group(1)]=a
-    def seccion_en(slug,titulo,hrefs):
-        body=''.join(cards[h] for h in hrefs if h in cards)
-        s=re.sub(r'<main.*?</main>',f'<main class="cont"><h1>{titulo}</h1><p>Today\'s stories in English. Full stories are in Spanish.</p><div class="grid">{body}</div></main>',index,flags=re.S)
-        if '<main' not in index:
-            s=index.replace('</header>',f'</header><main class="cont"><h1>{titulo}</h1><div class="grid">{body}</div></main>',1)
-        dest=os.path.join(DOCS,'en','seccion',slug,'index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
-        open(dest,'w',encoding='utf-8').write(to_en(s,f'/seccion/{slug}/',f'/en/seccion/{slug}/'))
-        print('EN seccion',slug,len(body))
-    col=[h for h in cards if any(k in cards[h] for k in ('Colombia','Petro','Bogotá','Boca de Uchire'))]
-    pol=[h for h in cards if any(k in cards[h] for k in ('Mar-a-Lago','Sandra Torres','LEY AGRÍCOLA','Petro'))]
-    seccion_en('colombia','Colombia',col); seccion_en('politica','Politics',pol)
     # Archivo EN
-    eds=[('Thursday, December 24, 2026 · Edition No. 6','/'),('Wednesday, December 23, 2026 · Edition No. 5','/edicion/2026-12-23/'),
-    ('Tuesday, December 22, 2026 · Edition No. 4','/edicion/2026-12-22/'),('Monday, December 21, 2026 · Edition No. 3','/edicion/2026-12-21/'),
-    ('Sunday, December 20, 2026 · Edition No. 2','/edicion/2026-12-20/'),('Saturday, December 19, 2026 · Edition No. 1','/edicion/2026-12-19/')]
+    months_en = "January February March April May June July August September October November December".split()
+    days_en = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+    def en_label(f):
+        return f"{days_en[f.weekday()]}, {months_en[f.month-1]} {f.day}, {f.year}"
+    eds=[(f"{en_label(f)} · Edition No. {(f-dt.date(2026,12,19)).days+1}",
+          "/en/" if f==f_hoy else f"/edicion/{f.isoformat()}/")
+         for f in sorted(edition_dates, reverse=True)]
     items=''.join(f'<li><a href="{u}">{t}</a></li>' for t,u in eds)
     s=re.sub(r'<main.*?</main>',f'<main class="cont"><h1>Edition archive</h1><p>Every edition is saved with its date. Past editions are in Spanish and are never presented as today\'s news.</p><ul>{items}</ul></main>',index,flags=re.S)
     dest=os.path.join(DOCS,'en','archivo','index.html'); os.makedirs(os.path.dirname(dest),exist_ok=True)
@@ -891,8 +930,8 @@ def nl_ingles():
     # sitemap: anadir EN
     sm=os.path.join(DOCS,'sitemap.xml'); x=open(sm,encoding='utf-8').read()
     if '/en/' not in x:
-        add=''.join(f'<url><loc>{DOM}{en}</loc><lastmod>2026-12-24</lastmod></url>' for _,_,en,_ in pages)
-        add+=f'<url><loc>{DOM}/en/seccion/colombia/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/seccion/politica/</loc><lastmod>2026-12-24</lastmod></url><url><loc>{DOM}/en/archivo/</loc><lastmod>2026-12-24</lastmod></url>'
+        add=''.join(f'<url><loc>{DOM}{en}</loc><lastmod>{f_hoy.isoformat()}</lastmod></url>' for _,_,en,_ in pages)
+        add+=f'<url><loc>{DOM}/en/archivo/</loc><lastmod>{f_hoy.isoformat()}</lastmod></url>'
         open(sm,'w',encoding='utf-8').write(x.replace('</urlset>',add+'</urlset>'))
     print('traducciones',len(TR))
 
