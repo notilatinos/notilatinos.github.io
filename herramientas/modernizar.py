@@ -138,6 +138,8 @@ def main():
    extra_link(s,art,'https://www.justice.gov/eoir/media/1474016/dl?inline=','EOIR PM 27-02 — texto completo')
    extra_link(s,art,'https://immigrantjustice.org/press-release/immigration-attorneys-sue-trump-administration-after-immigration-court-issues-orders-setting-impossible-deadlines-that-could-put-thousands-of-people-at-risk-of-unjust-deportation/','NIJC — comunicado y demanda del 23 de diciembre')
   img=im.get('src','') if im else '';alt=im.get('alt','') if im else '';cap=text(fig.select_one('figcaption')) if fig else ''; kind='Documento oficial' if 'eoirmemo-27-02' in img else ('Imagen ilustrativa' if 'ilustrativa' in plain(cap+' '+alt) or 'generada' in plain(cap+' '+alt) else ('Foto de archivo' if 'archivo' in plain(cap+' '+alt) else ''))
+  if '/img/d25-foto-' in img and fig:
+   kind=text(fig.select_one('.etiqueta-ilustrativa')) or kind
   k=text(art.select_one('.nota-kicker'));section=art.get('data-seccion') or plain(k.split('·')[0].strip()).replace(' ','-')
   # Normalize only evidence-backed metadata; no invented dates or credentials.
   canonical(s,DOMAIN+url); css(s); meta(s,'og:url',DOMAIN+url);meta(s,'og:title',title);meta(s,'og:description',desc);meta(s,'twitter:title',title,'name');meta(s,'twitter:description',desc,'name')
