@@ -1,0 +1,56 @@
+name: Validar fotografías documentales 25 dic
+on:
+  push:
+    branches: ['dot/fotos-25dic']
+    paths: ['.github/workflows/dot-fotos-25.yml']
+permissions:
+  contents: write
+jobs:
+  verificar:
+    if: github.ref == 'refs/heads/dot/fotos-25dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar 17 fotos y conservar archivo
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 14265c3c4facb970c7fde724912c231c668761d1
+          echo 'f049774f23d368f89c2d225b8d46e6ba43ed7b4ae907e65f6b1736ad5f39cb67  NotiLatinos_Fotos_Documentales_25Dic.zip' | sha256sum -c -
+          python -m pip install beautifulsoup4 lxml
+          cp docs/buscar.json /tmp/previo.json
+          python - <<'PY'
+          import re,zipfile
+          with zipfile.ZipFile('NotiLatinos_Fotos_Documentales_25Dic.zip') as z:
+              paths=z.namelist()
+              fixed={'ediciones/2026-12-25.html','herramientas/modernizar.py','herramientas/fotos_2026_12_25.json','tests/test_fotos_2026_12_25.py'}
+              assert len(paths)==21 and fixed <= set(paths)
+              assert all(x in fixed or re.fullmatch(r'img/d25-foto-[a-z0-9-]+[.]jpg',x) for x in paths)
+              z.extractall('.')
+          PY
+          python tests/test_recovery.py
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_fotos_2026_12_25.py
+          python - <<'PY'
+          import json
+          old={r['u'] for r in json.load(open('/tmp/previo.json'))}
+          new={r['u'] for r in json.load(open('docs/buscar.json'))}
+          assert old==new and len(new)==658
+          print('658 URLs intactas; 17 imágenes verificadas')
+          PY
+          test -z "$(git diff --name-only --diff-filter=D -- docs)"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 14265c3c4facb970c7fde724912c231c668761d1
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'info@notilatinos.com'
+          git add ediciones/2026-12-25.html herramientas/modernizar.py herramientas/fotos_2026_12_25.json tests/test_fotos_2026_12_25.py img/d25-foto-*.jpg docs
+          git rm NotiLatinos_Fotos_Documentales_25Dic.zip
+          git commit -m 'Sustituir 17 gráficos por imágenes reales acreditadas'
+          git push origin HEAD:refs/heads/dot/fotos-25dic
