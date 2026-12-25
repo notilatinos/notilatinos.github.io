@@ -214,9 +214,9 @@ def main():
     sec=s.new_tag('section',attrs={'class':'bloque'}); h=s.new_tag('h2',attrs={'class':'bloque-titulo'});h.string='Más noticias de '+current_label(latest);sec.append(h);grid=s.new_tag('div',attrs={'class':'fila-4'});sec.append(grid)
     for n in missing:grid.append(make_card(s,n))
     port.append(sec)
-  # Reconcile sub-sections with actual registry without removing cross-category stories.
+  # Reconcile current sections with today's registry only; older stories are archived.
   if path.parent.parent.name=='seccion' and path.parent.name!='lo-ultimo':
-   slug=path.parent.name; main=s.select_one('main'); existing={rel_path(a.get('href')) for a in main.select('a[href]')}; missing=[n for n in sections[slug] if n['date']>=latest-timedelta(days=1) and n['url'] not in existing]
+   slug=path.parent.name; main=s.select_one('main'); existing={rel_path(a.get('href')) for a in main.select('a[href]')}; missing=[n for n in sections[slug] if n['date']==latest and n['url'] not in existing]
    for h in main.select('h3.sub-seccion'):h.name='h2'
    if missing:
     page=main.select_one('.pagina') or main; h=s.new_tag('h2',attrs={'class':'sub-seccion'});h.string='Más noticias recientes';grid=s.new_tag('div',attrs={'class':'fila-4'});page.append(h);page.append(grid)
@@ -228,8 +228,9 @@ def main():
    if ls:
     ls.clear()
     for n in ordered:
+     if n['date']!=latest:continue
      li=s.new_tag('li');a=s.new_tag('a',href=n['url']);h=s.new_tag('span',attrs={'class':'hora'});h.string=n['pub'].astimezone(TZ).strftime('%H:%M ET')+' · '+str(n['date'].day)+' '+MONTHS[n['date'].month-1][:3] if n['pub'] else current_label(n['date']);t=s.new_tag('span',attrs={'class':'ult-tit'});t.string=n['title'];a.append(h);a.append(t);li.append(a);ls.append(li)
-   if pm:pm.string=f'{len(rows)} noticias · {current_label(latest)}'
+   if pm:pm.string=f"{sum(n['date']==latest for n in ordered)} noticias · {current_label(latest)}"
   if path==DOC/'archivo/index.html':
    seen=set()
    for a in s.select('main a[href*="/edicion/"]'):
