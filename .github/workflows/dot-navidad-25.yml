@@ -1,0 +1,60 @@
+name: Validar edición Navidad 25
+on:
+  push:
+    branches: ['dot/edicion-navidad-25dic']
+    paths: ['.github/workflows/dot-navidad-25.yml']
+permissions:
+  contents: write
+jobs:
+  validar:
+    if: github.ref == 'refs/heads/dot/edicion-navidad-25dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar paquete y reconstruir sin perder notas
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 3ad4793399ae63a6b34b3bd091020625f26304a9
+          echo '9aee5d29e93910449b01f1593ca63ee74b57a86b335fb07abb9eb4d1e529b1d1  NotiLatinos_Corte_Navidad_25Dic.zip' | sha256sum -c -
+          python -m pip install beautifulsoup4 lxml
+          cp docs/buscar.json /tmp/previo.json
+          python - <<'PY'
+          import re,zipfile
+          from pathlib import Path
+          p=Path('NotiLatinos_Corte_Navidad_25Dic.zip')
+          with zipfile.ZipFile(p) as z:
+              paths=z.namelist()
+              fixed={'build.py','herramientas/modernizar.py','herramientas/corte_2026_12_25.py','ediciones/2026-12-25.html','traducciones-en.json','tests/test_current_edition.py'}
+              assert len(paths)==23 and fixed <= set(paths)
+              assert all(x in fixed or re.fullmatch(r'img/d25-dot-[a-z0-9-]+.jpg',x) for x in paths)
+              z.extractall('.')
+          PY
+          python tests/test_recovery.py
+          python build.py
+          python tests/test_current_edition.py
+          python - <<'PY'
+          import json,pathlib
+          old={r['u'] for r in json.load(open('/tmp/previo.json'))}
+          new={r['u'] for r in json.load(open('docs/buscar.json'))}
+          assert old <= new and len(new-old)==17,(len(old-new),len(new-old))
+          assert len([x for x in new if x.startswith('/2026/12/25/')])==32
+          for u in new-old:
+              assert (pathlib.Path('docs')/u.strip('/')/'index.html').is_file()
+          print('Preservados',len(old),'nuevos',len(new-old))
+          PY
+          test -z "$(git diff --name-only --diff-filter=D -- docs)"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 3ad4793399ae63a6b34b3bd091020625f26304a9
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'info@notilatinos.com'
+          git add build.py herramientas/modernizar.py herramientas/corte_2026_12_25.py ediciones/2026-12-25.html traducciones-en.json tests/test_current_edition.py img/d25-dot-*.jpg docs
+          git rm NotiLatinos_Corte_Navidad_25Dic.zip
+          git commit -m 'Actualizar las 15 secciones y archivar notas previas; 17 notas nuevas'
+          git push origin HEAD:refs/heads/dot/edicion-navidad-25dic
