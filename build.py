@@ -680,7 +680,7 @@ def render(eds, notas, mapas):
         n["kicker"] = texto(art.select_one(".nota-kicker")) or n["seccion"]
         pub = dt.datetime.combine(n["fecha"], dt.time(5, 0)).isoformat() + "-05:00"
         # Preserve legacy metadata; new notes carry the actual explicit timestamp.
-        if n["slug"].startswith("d25-dot-"):
+        if re.match(r"d\d+-dot-", n["slug"]):
             stamp = art.select_one(".firma time[datetime]")
             if stamp:
                 pub = stamp["datetime"]
