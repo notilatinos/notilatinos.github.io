@@ -575,8 +575,8 @@ def bloque_archivo(eds, actual):
     for f, _ in reversed(eds):
         num = (f - dt.date(2026, 12, 19)).days + 1
         if f == hoy:
-            items.append(f'<li><a href="/"><strong>Hoy · {fecha_larga(f)} · '
-                         f'Edición N.º {num}</strong></a></li>')
+            items.append(f'<li><a href="/edicion/{f.isoformat()}/"><strong>{fecha_larga(f)} · '
+                         f'Edición N.º {num}</strong></a> · <a href="/">Portada actual</a></li>')
         else:
             marca = " <strong>(estás aquí)</strong>" if f == actual else ""
             items.append(f'<li><a href="/edicion/{f.isoformat()}/">'
@@ -600,7 +600,7 @@ def banner_archivo(fecha):
             f'<h2 style="color:#fff;margin:0 0 6px">Archivo · Edición del '
             f'{fecha_larga(fecha)} · Edición N.º {num}</h2>'
             f'<p style="margin:0">Estás viendo las noticias del {fecha.day} de '
-            f'{MESES[fecha.month-1]} de {fecha.year}, no las de hoy. '
+            f'{MESES[fecha.month-1]} de {fecha.year}, conservadas por corte. '
             '<a href="/" style="color:#f2b705;font-weight:700">Ir a la edición '
             'de hoy</a> · <a href="/archivo/" style="color:#f2b705;'
             'font-weight:700">Ver todas las ediciones por fecha</a></p></section>')
@@ -783,7 +783,7 @@ def render(eds, notas, mapas):
 
     # --- ediciones anteriores: /edicion/AAAA-MM-DD/ y /ayer/
     archivo = []
-    for (f, s), m in zip(eds[:-1], mapas[:-1]):
+    for (f, s), m in zip(eds, mapas):
         t = plantilla(s, m, f)
         p = copy.copy(s.find(id="portada")); reescribir(p, m); p.attrs.pop("hidden", None)
         limpiar_portada(p, f, es_hoy=False)
@@ -806,15 +806,16 @@ def render(eds, notas, mapas):
                       'aria-label="Archivo de ediciones">'
                       '<h1 class="bloque-titulo">Archivo de ediciones</h1>'
                       '<p>Todas las ediciones de NotiLatinos, por fecha. La de '
-                      'hoy está en la portada; las anteriores quedan guardadas '
-                      'aquí y no se presentan como noticias de hoy.</p></section>'
+                      'hoy también está en la portada. Todas quedan guardadas '
+                      'aquí, con su fecha original.</p></section>'
                       + bloque_archivo(eds, None) + "</div>")
     escribir("archivo/index.html",
              pagina(tpl, titulo="Archivo de ediciones por fecha — NotiLatinos",
                     desc="Archivo de NotiLatinos: todas las ediciones diarias por fecha, de la más reciente a la más antigua.",
                     canon=f"{DOM}/archivo/", cuerpo=cuerpo_archivo))
-    if archivo:
-        f, ruta = archivo[-1]
+    anteriores = [(f, ruta) for f, ruta in archivo if f < f_hoy]
+    if anteriores:
+        f, ruta = anteriores[-1]
         escribir("ayer/index.html",
                  f'<!DOCTYPE html><meta charset="utf-8"><link rel="canonical" href="{DOM}/{ruta}">'
                  f'<meta http-equiv="refresh" content="0; url=/{ruta}"><a href="/{ruta}">Edición de ayer</a>')
@@ -996,7 +997,7 @@ def nl_ingles(f_hoy, edition_dates):
     def en_label(f):
         return f"{days_en[f.weekday()]}, {months_en[f.month-1]} {f.day}, {f.year}"
     eds=[(f"{en_label(f)} · Edition No. {(f-dt.date(2026,12,19)).days+1}",
-          "/en/" if f==f_hoy else f"/edicion/{f.isoformat()}/")
+          f"/edicion/{f.isoformat()}/")
          for f in sorted(edition_dates, reverse=True)]
     items=''.join(f'<li><a href="{u}">{t}</a></li>' for t,u in eds)
     s=re.sub(r'<main.*?</main>',f'<main class="cont"><h1>Edition archive</h1><p>Every edition is saved with its date. Past editions are in Spanish and are never presented as today\'s news.</p><ul>{items}</ul></main>',index,flags=re.S)
