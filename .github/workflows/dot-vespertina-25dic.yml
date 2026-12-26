@@ -1,0 +1,49 @@
+name: Validar vespertina del 25 de diciembre
+on:
+  push:
+    branches: ['dot/vespertina-25dic']
+    paths: ['.github/workflows/dot-vespertina-25dic.yml']
+permissions:
+  contents: write
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Verificar base, contenido y archivo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '665e3087d3dd62b79b8c703e12460cefa78c60c8'
+          echo '071071cc60ab4d8aa19f19321ef48f1baf96cfc96e830a9ecfebf0cace5051a3  dot-vespertina-25dic.zip' | sha256sum -c -
+          cp docs/buscar.json /tmp/nl-before.json
+          python - <<'PY'
+          import zipfile,re
+          z=zipfile.ZipFile('dot-vespertina-25dic.zip')
+          fixed={'ediciones/2026-12-25.html','traducciones-en.json','herramientas/notas_vespertina_2026_12_25.py','herramientas/fotos_vespertina_2026_12_25.json','tests/test_vespertina_2026_12_25.py'}
+          paths=z.namelist()
+          assert len(paths)==26 and len(set(paths))==26
+          assert all(p in fixed or re.fullmatch(r'img/d25-v-[a-z-]+\.jpg',p) or re.fullmatch(r'videos/2026-12-25/(raphinha-notilatinos|resumen-vespertina)\.(mp4|vtt)',p) for p in paths)
+          z.extractall('.')
+          PY
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_vespertina_2026_12_25.py
+          python - <<'PY'
+          import json
+          old={x['u'] for x in json.load(open('/tmp/nl-before.json'))}
+          new={x['u'] for x in json.load(open('docs/buscar.json'))}
+          assert len(old)==658 and old<=new and len(new-old)==15
+          print('673 artículos, 658 preservados y 15 nuevos')
+          PY
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '665e3087d3dd62b79b8c703e12460cefa78c60c8'
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git rm dot-vespertina-25dic.zip
+          git add ediciones/2026-12-25.html traducciones-en.json herramientas/notas_vespertina_2026_12_25.py herramientas/fotos_vespertina_2026_12_25.json tests/test_vespertina_2026_12_25.py img/d25-v-*.jpg videos/2026-12-25/raphinha-notilatinos.* videos/2026-12-25/resumen-vespertina.* docs
+          git diff --cached --name-status | awk '$1=="D" && $2!="dot-vespertina-25dic.zip" {print;bad=1} END {exit bad}'
+          git commit -m 'Publicar vespertina: 15 notas, fotografías y videos verificados'
+          git push origin HEAD:dot/vespertina-25dic
