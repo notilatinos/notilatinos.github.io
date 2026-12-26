@@ -1,0 +1,59 @@
+name: Validar matutina y reportaje Cuba 26 diciembre
+on:
+  push:
+    branches: [dot/matutina-26dic]
+    paths: [.github/workflows/dot-matutina-26dic.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar edicion, fotos y archivo sin publicar el video de Cuba
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 5944eee5dbe52491fe9be3aa87710773f1ceaba6
+          cp docs/buscar.json /tmp/before.json
+          echo '53a66dde701d17497c9ff12b480a806ff03b69bed8b51e3be2751b642ee0f1ea  dot-matutina-26dic.zip' | sha256sum -c -
+          echo '9192acda07f62051b81af978c633a6bcfa7c70e352309cde9d09bddab729f015  dot-reportaje-cuba-sin-video-26dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          names={'ediciones/2026-12-26.html','build.py','traducciones-en.json','herramientas/armar_matutina_2026_12_26.py','herramientas/notas_matutina_2026_12_26.py','herramientas/fotos_matutina_2026_12_26.json','tests/test_matutina_2026_12_26.py'}
+          names.update('img/d26-m-'+x+'.webp' for x in ('canada','colombia','economia','justicia','nicaragua','politica','salud','usa'))
+          names.update('img/d26-m-'+x+'-portada.jpg' for x in ('colorado','resumen'))
+          names.update('videos/2026-12-26/'+x+'.'+e for x in ('colorado-matutina','resumen-matutina') for e in ('mp4','vtt'))
+          addendum={'ediciones/2026-12-26.html','traducciones-en.json','herramientas/fotos_0345_2026_12_26.json','img/d26-real-lvbp-equipo.jpg','tests/test_matutina_2026_12_26.py','tests/test_reportaje_cuba_2026_12_26.py'}
+          addendum.update('img/d26-reportaje-cuba-'+x+'.webp' for x in ('cruise','havana','recent','ship2','williams'))
+          for filename,allowed in [('dot-matutina-26dic.zip',names),('dot-reportaje-cuba-sin-video-26dic.zip',addendum)]:
+              with zipfile.ZipFile(filename) as z:
+                  assert len(z.namelist())==len(allowed) and set(z.namelist())==allowed
+                  assert not z.testzip()
+                  z.extractall('.')
+          PY
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python tests/test_fotos_0345_2026_12_26.py
+          python tests/test_matutina_2026_12_26.py
+          python tests/test_reportaje_cuba_2026_12_26.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          old={x['u'] for x in json.loads(Path('/tmp/before.json').read_text())}
+          new={x['u'] for x in json.loads(Path('docs/buscar.json').read_text())}
+          assert len(old)==698 and old<=new and len(new)==707
+          print('All 698 original URLs preserved; nine new stories, 15 sections; Cuba video excluded.')
+          PY
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 5944eee5dbe52491fe9be3aa87710773f1ceaba6
+          git rm dot-matutina-26dic.zip dot-reportaje-cuba-sin-video-26dic.zip
+          git add build.py ediciones/2026-12-26.html traducciones-en.json herramientas/*matutina_2026_12_26.py herramientas/fotos_matutina_2026_12_26.json herramientas/fotos_0345_2026_12_26.json tests/test_matutina_2026_12_26.py tests/test_reportaje_cuba_2026_12_26.py img/d26-m-* img/d26-real-lvbp-equipo.jpg img/d26-reportaje-cuba-*.webp videos/2026-12-26 docs
+          test -z "$(git diff --cached --diff-filter=D --name-only | grep -Ev '^dot-(matutina-26dic|reportaje-cuba-sin-video-26dic)\.zip$' || true)"
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git commit -m 'Matutina 26 diciembre: cobertura de 15 secciones y reportaje Cuba con cinco fotos reales, sin su video'
+          git push origin HEAD:dot/matutina-26dic
