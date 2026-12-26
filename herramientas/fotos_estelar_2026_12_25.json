@@ -1,0 +1,137 @@
+{
+  "mexico": {
+    "Artist": "Microstar",
+    "LicenseShortName": "CC BY-SA 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ImageDescription": "Acapulco",
+    "DateTimeOriginal": "2017-09-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Acapulco_Panorama.jpg",
+    "caption": "Panorámica de Acapulco, Guerrero; archivo, no muestra la detención."
+  },
+  "nicaragua": {
+    "Artist": "Presidencia de la República Mexicana",
+    "LicenseShortName": "CC BY 2.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "ImageDescription": "Encuentro con el Presidente Daniel Ortega Saavedra, de La República de Nicaragua.\nII Cumbre de Jefes de Estado y de Gobierno de la CELAC. Cuba. 26 de Augosto, 2022.",
+    "DateTimeOriginal": "2022-08-26 20:32:59",
+    "source": "https://commons.wikimedia.org/wiki/File:Daniel_Ortega_2014_(cropped).jpg",
+    "caption": "Daniel Ortega en 2014; foto de archivo, no es una reaparición actual."
+  },
+  "canada": {
+    "Artist": "Dominion 17",
+    "LicenseShortName": "CC BY-SA 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ImageDescription": "Dominion Beach Nova Scotia Winter .",
+    "DateTimeOriginal": "2012-02-04 14:06:25",
+    "source": "https://commons.wikimedia.org/wiki/File:Dominion_Beach_Nova_Scotia_Winter_2.jpg",
+    "caption": "Dominion Beach, Nueva Escocia, en invierno; archivo, no del temporal actual."
+  },
+  "usa": {
+    "Artist": "Acroterion",
+    "LicenseShortName": "CC BY-SA 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ImageDescription": "The interior of the main terminal at Washington Dulles International Airport, Virginia, USA",
+    "DateTimeOriginal": "2015-05-14",
+    "source": "https://commons.wikimedia.org/wiki/File:Dulles_main_terminal_interior_VA1.jpg",
+    "caption": "Terminal de Washington Dulles; fotografía de archivo, no del temporal actual."
+  },
+  "cuba": {
+    "Artist": "Richard Hurd from Green Bay, USA",
+    "LicenseShortName": "CC BY 2.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "ImageDescription": "A street in Centro Habana (Havana), Cuba, viewed from the Malecon, 03-16-2019 120",
+    "DateTimeOriginal": "2019-03-16 14:35",
+    "source": "https://commons.wikimedia.org/wiki/File:A_street_in_Centro_Habana_(Havana),_Cuba,_viewed_from_the_Malecon,_03-16-2019_120_(49046482771).jpg",
+    "caption": "Calle de Centro Habana vista desde el Malecón en 2019; fotografía de archivo, no del apagón."
+  },
+  "migracion": {
+    "Artist": "4300streetcar",
+    "LicenseShortName": "CC BY 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "ImageDescription": "The John Joseph Moakley United States Courthouse located at 1 Courthouse Way on Fan Pier in Boston, Massachusetts, was completed in 1999, and was designed by Henry N. Cobb and Ian Bader of Pei Cobb Freed & Partners.   It was named after Congressman Joe Moakley.",
+    "DateTimeOriginal": "2024-09-15 14:58:26",
+    "source": "https://commons.wikimedia.org/wiki/File:John_Joseph_Moakley_United_States_Courthouse_September_2024.jpg",
+    "caption": "Tribunal federal de Boston en 2024; fotografía de archivo, no de la audiencia."
+  },
+  "politica": {
+    "Artist": "Sergey Galyonkin from Raleigh, USA",
+    "LicenseShortName": "CC BY-SA 2.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "ImageDescription": "Kyiv skyline",
+    "DateTimeOriginal": "2015-01-15 16:33",
+    "source": "https://commons.wikimedia.org/wiki/File:Kyiv_skyline_(15688086793).jpg",
+    "caption": "Panorámica de Kiev; fotografía de archivo, no de los hechos de hoy."
+  },
+  "salud": {
+    "Artist": "Nutrition, Food Safety & Health",
+    "LicenseShortName": "CC0",
+    "LicenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "ImageDescription": "Pickling vegetables at home",
+    "DateTimeOriginal": "2017-09-17 14:11:34",
+    "source": "https://commons.wikimedia.org/wiki/File:Home-canned_pickle_relish_in_mason_jars.jpg",
+    "caption": "Conservas de referencia en frascos; no corresponden al producto retirado."
+  },
+  "clima": {
+    "Artist": "Joe Mabel",
+    "LicenseShortName": "CC BY-SA 3.0",
+    "LicenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "ImageDescription": "Connecticut River in flood, Middletown, Connecticut 1977. Note sign \"No commuter parking beyond this point\". Middletown-Portland bridge is visible in background.",
+    "DateTimeOriginal": "1977-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Middletown,_CT_-_March_1977_flood_01.jpg",
+    "caption": "Inundación histórica en Middletown, Connecticut, 1977; foto de archivo, no corresponde al pronóstico actual."
+  },
+  "justicia": {
+    "Artist": "Mulad",
+    "LicenseShortName": "Public domain",
+    "LicenseUrl": "",
+    "ImageDescription": "",
+    "DateTimeOriginal": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Minneapolis_federal_courthouse.jpg",
+    "caption": "Tribunal federal en Minneapolis, Minnesota; fotografía de archivo."
+  },
+  "economia": {
+    "Artist": "Tony Webster from Minneapolis, Minnesota, United States",
+    "LicenseShortName": "CC BY 2.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "ImageDescription": "A Nordstrom Rack retail shopping store at the new City Place development in suburban Woodbury, Minnesota.",
+    "DateTimeOriginal": "2018-10-15 09:51",
+    "source": "https://commons.wikimedia.org/wiki/File:Nordstrom_Rack_(Woodbury,_MN).jpg",
+    "caption": "Comercio minorista en Minnesota; archivo, no identifica su política de devolución."
+  },
+  "humor": {
+    "Artist": "Lschmidttwp",
+    "LicenseShortName": "CC BY-SA 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ImageDescription": "Mom and calf sleeping at Tanganyika Wildlife Park",
+    "DateTimeOriginal": "2025-08-30 07:24:20",
+    "source": "https://commons.wikimedia.org/wiki/File:Pygmy_Hippo_Mom_and_Calf_Mars_and_Posie.jpg",
+    "caption": "Hipopótamos pigmeos Mars y Posie; foto de archivo de la especie, no muestra a Poppy ni al recién nacido."
+  },
+  "venezuela": {
+    "Artist": "Grueslayer",
+    "LicenseShortName": "CC BY-SA 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ImageDescription": "The Dial on intersection Broadway/Queen Street, Arima, Trinidad.",
+    "DateTimeOriginal": "2014-01-24 11:51:22",
+    "source": "https://commons.wikimedia.org/wiki/File:TnT_Arima_The_Dial.jpg",
+    "caption": "Arima, Trinidad y Tobago; fotografía de archivo, no de las familias entrevistadas."
+  },
+  "colombia": {
+    "Artist": "Luis Perez",
+    "LicenseShortName": "CC BY 2.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "ImageDescription": "Fireworks in Medellín, as part of Colombia Bicentennial, at night of July 20th, 2010.",
+    "DateTimeOriginal": "2010-07-19 19:42:49",
+    "source": "https://commons.wikimedia.org/wiki/File:Medell%C3%ADn-Juegos_pirot%C3%A9cnicos_bicentenario-11.jpg",
+    "caption": "Pirotecnia de archivo en Medellín; no representa los casos registrados en Bogotá."
+  },
+  "deportes": {
+    "Artist": "Daiei Onoguchi",
+    "LicenseShortName": "CC BY 4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "ImageDescription": "Victor Wembenyama at 2025 NBA Cup at T-Mobile Arena in Las Vegas, Nevada",
+    "DateTimeOriginal": "2025-12-14 12:25:09",
+    "source": "https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2025_NBA_Cup.jpg",
+    "caption": "Victor Wembanyama con los Spurs en 2025; archivo, no del encuentro de Navidad."
+  }
+}
