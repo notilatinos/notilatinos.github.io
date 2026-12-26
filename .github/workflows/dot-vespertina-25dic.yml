@@ -29,6 +29,17 @@ jobs:
           z.extractall('.')
           PY
           python -m pip install beautifulsoup4 lxml
+          python - <<'PY'
+          from pathlib import Path
+          from bs4 import BeautifulSoup
+          p=Path('ediciones/2026-12-25.html')
+          s=BeautifulSoup(p.read_text(),'lxml')
+          v=s.select_one('#resumen-vespertina-2026-12-25')
+          assert v and v.find('video')
+          v.name='div'
+          s.select_one('#vespertina-2026-12-25').append(v.extract())
+          p.write_text(str(s),encoding='utf-8')
+          PY
           python build.py
           python tests/test_current_edition.py
           python tests/test_vespertina_2026_12_25.py
