@@ -1,0 +1,55 @@
+name: Validar fotos reales del corte 03-45
+on:
+  push:
+    branches: [dot/fotos-0345-26dic]
+    paths: [.github/workflows/dot-fotos-0345-26dic.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar paquete y preservar las URL
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 380b19f75515565cf8bd1d984e87b8909f9e12ef
+          cp docs/buscar.json /tmp/before.json
+          echo '58cbb4ae87bacf1b2f23de14d533e35f48f77c21da41261a9b37ef866286824b  dot-fotos-0345-26dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          names={'ediciones/2026-12-26.html','herramientas/fotos_0345_2026_12_26.json','herramientas/aplicar_fotos_0345_2026_12_26.py','tests/test_fotos_0345_2026_12_26.py'}
+          names.update('img/d26-real-'+x+'.webp' for x in ('clima','colorado','eb5','eb5-montos','humor','lvbp','mexico','nba','nfl','orden','trump','venezuela'))
+          with zipfile.ZipFile('dot-fotos-0345-26dic.zip') as z:
+              assert len(z.namelist())==16 and set(z.namelist())==names
+              assert z.testzip() is None
+              z.extractall('.')
+          PY
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python tests/test_fotos_0345_2026_12_26.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from bs4 import BeautifulSoup
+          old={x['u'] for x in json.loads(Path('/tmp/before.json').read_text())}
+          new={x['u'] for x in json.loads(Path('docs/buscar.json').read_text())}
+          assert old==new and len(new)==698
+          home=BeautifulSoup(Path('docs/index.html').read_text(),'lxml')
+          for x in json.loads(Path('herramientas/fotos_0345_2026_12_26.json').read_text()):
+              assert home.select_one(f'a.card-img[href="{x["permalink"]}"] img[src="{x["path"]}"]')
+          print('All 698 permalinks, archive, and 10 photo corrections verified.')
+          PY
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 380b19f75515565cf8bd1d984e87b8909f9e12ef
+          git rm dot-fotos-0345-26dic.zip
+          git add ediciones/2026-12-26.html herramientas/fotos_0345_2026_12_26.json herramientas/aplicar_fotos_0345_2026_12_26.py tests/test_fotos_0345_2026_12_26.py img/d26-real-*.webp docs
+          test -z "$(git diff --cached --diff-filter=D --name-only | grep -v '^dot-fotos-0345-26dic.zip$' || true)"
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git commit -m 'Sustituir imágenes generadas por fotos y documentos auténticos de la edición 03:45 ET'
+          git push origin HEAD:dot/fotos-0345-26dic
