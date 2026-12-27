@@ -1,0 +1,61 @@
+name: Validar video Cuba Florida 27 dic
+on:
+  push:
+    branches: ['dot/cuba-florida-video-27dic']
+    paths: ['.github/workflows/dot-cuba-florida-video-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  validate-video:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/cuba-florida-video-27dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact video package and source base
+        run: |
+          test "$(git rev-parse HEAD~2)" = '6c0176560304b5e9cb084826a6a1d72edbb63a81'
+          echo '75b4d9f94c76f5e85f6047e8a3fad4dfe29a6bc669a7275a90407b332330f9e3 cuba-florida-video-27dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          names={'ediciones/2026-12-26.html','videos/2026-12-26/cuba-florida-short-profesional.mp4','img/d26-cuba-florida-short-profesional.jpg','videos/2026-12-26/cuba-florida-short-profesional.vtt'}
+          with zipfile.ZipFile('cuba-florida-video-27dic.zip') as z:
+              assert set(z.namelist())==names and len(z.namelist())==len(names)
+              for name in names:
+                  p=Path(name); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(z.read(name))
+          PY
+          echo '64c8f498bad7952fa144ef94c1b8fc773e917df6d93ff6667425c60d162da036  videos/2026-12-26/cuba-florida-short-profesional.mp4' | sha256sum -c -
+      - name: Build and verify articles and single corrected player
+        run: |
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python - <<'PY'
+          import json,subprocess,pathlib,hashlib
+          from bs4 import BeautifulSoup
+          base='6c0176560304b5e9cb084826a6a1d72edbb63a81'
+          old=json.loads(subprocess.check_output(['git','show',base+':docs/buscar.json']))
+          new=json.load(open('docs/buscar.json'))
+          assert len(old)==len(new)==796 and {x['u'] for x in old}=={x['u'] for x in new}
+          p=pathlib.Path('docs/2026/12/26/avion-radar-vuelos-miami-buque-cuba-que-sabemos/index.html')
+          s=BeautifulSoup(p.read_text(),'lxml'); vv=s.select('video'); assert len(vv)==1
+          v=vv[0]; assert v.source['src']=='/videos/2026-12-26/cuba-florida-short-profesional.mp4' and v.track['src']=='/videos/2026-12-26/cuba-florida-short-profesional.vtt'
+          for u in (v.source['src'],v.track['src'],v['poster']): assert (pathlib.Path('docs')/u.lstrip('/')).is_file()
+          assert hashlib.sha256((pathlib.Path('docs')/v.source['src'].lstrip('/')).read_bytes()).hexdigest()=='64c8f498bad7952fa144ef94c1b8fc773e917df6d93ff6667425c60d162da036'
+          print('All 796 URLs preserved, exactly one corrected player, verified media hash')
+          PY
+      - name: Commit only report and its three media files on test branch
+        run: |
+          git rm cuba-florida-video-27dic.zip
+          git add -- ediciones/2026-12-26.html img/d26-cuba-florida-short-profesional.jpg videos/2026-12-26/cuba-florida-short-profesional.mp4 videos/2026-12-26/cuba-florida-short-profesional.vtt docs/2026/12/26/avion-radar-vuelos-miami-buque-cuba-que-sabemos/index.html docs/img/d26-cuba-florida-short-profesional.jpg docs/videos/2026-12-26/cuba-florida-short-profesional.mp4 docs/videos/2026-12-26/cuba-florida-short-profesional.vtt
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Reportaje Cuba Florida: short corregido, portada y subtítulos'
+          git push origin HEAD:refs/heads/dot/cuba-florida-video-27dic
