@@ -1,0 +1,57 @@
+name: Validar edición consolidada 26 diciembre
+on:
+  push:
+    branches: ['dot/tomateros-26dic']
+    paths: ['.github/workflows/dot-consolidar-26dic.yml']
+permissions:
+  contents: write
+jobs:
+  validar:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/tomateros-26dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validar y construir
+        run: |
+          set -euo pipefail
+          BASE=f27db7a4a5295f1c4b721ed0c8bd9360ee4fbf62
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          sha256sum -c <<'CHECK'
+          1cc03e785b5c683422e9e326d7f367e100e3a8d80fe319477bc00e9688a20e71  notilatinos-meridiana-vespertina-26dic.zip
+          CHECK
+          cp docs/buscar.json /tmp/notilatinos-antes.json
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          import re
+          with ZipFile('notilatinos-meridiana-vespertina-26dic.zip') as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))==34
+              for n in names:
+                  assert not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts
+                  assert re.fullmatch(r'ediciones/2026-12-26.html|img/d26-[a-z0-9-]+.(jpg|webp)|videos/2026-12-26/(resumen-meridiana|serie-caribe-meridiana|resumen-vespertina).(mp4|vtt)|tests/test_(matutina|tomateros|serie_caribe|meridiana|vespertina)_2026_12_26.py', n), n
+              z.extractall('.')
+              open('/tmp/notilatinos-manifest.txt','w').write('\n'.join(names)+'\n')
+          PY
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          for test in tests/test_matutina_2026_12_26.py tests/test_tomateros_2026_12_26.py tests/test_serie_caribe_2026_12_26.py tests/test_meridiana_2026_12_26.py tests/test_vespertina_2026_12_26.py tests/test_reportaje_cuba_2026_12_26.py tests/test_archivo_diario.py; do python "$test"; done
+          python - <<'PY'
+          import json
+          old={a['u'] for a in json.load(open('/tmp/notilatinos-antes.json'))}
+          new={a['u'] for a in json.load(open('docs/buscar.json'))}
+          assert len(old)==707 and len(new)==726 and old<=new
+          assert len([u for u in new if u.startswith('/2026/12/26/')])==38
+          print('707 URL intactas, 19 nuevas, 38 hoy')
+          PY
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git add --pathspec-from-file=/tmp/notilatinos-manifest.txt
+          git add docs/
+          git rm notilatinos-meridiana-vespertina-26dic.zip
+          git commit -m 'Meridiana y vespertina: 19 novedades, 15 secciones y tres reels'
+          git push origin HEAD:refs/heads/dot/tomateros-26dic
