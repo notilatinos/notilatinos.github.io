@@ -1,0 +1,55 @@
+name: Validar noticia urgente de Cuba
+on:
+  push:
+    branches: ['dot/trump-cuba-27dic']
+    paths: ['.github/workflows/dot-trump-cuba-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verificar y reconstruir el diario
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD~2)" = 43b931565d2d26d5a2124642370c429945888da3
+          echo '2efb1a704e199e305ec854f197993578787bd466cd1e033a75751de7b0171126  trump-cuba-27dic.zip' | sha256sum -c -
+          cp docs/buscar.json /tmp/anterior.json
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('trump-cuba-27dic.zip') as z:
+              assert set(z.namelist()) == {'ediciones/2026-12-27.html','img/d27-trump-cuba-video.jpg','videos/2026-12-27/trump-cuba-ultima-hora.mp4'}
+              z.extractall('.')
+          PY
+          pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python - <<'PY'
+          import json
+          from bs4 import BeautifulSoup
+          from pathlib import Path
+          old={x['u'] for x in json.load(open('/tmp/anterior.json'))}
+          new={x['u'] for x in json.load(open('docs/buscar.json'))}
+          assert len(old)==806 and len(new)==807 and old<=new
+          url='/2026/12/27/trump-oportunidad-liberar-cuba-diaz-canel-responde/'
+          assert new-old=={url}
+          p=BeautifulSoup(Path('docs/index.html').read_text(),'lxml')
+          b=p.select_one('#destacada-trump-cuba-27dic')
+          assert b.select_one('.card h3 a')['href']==url
+          assert b.select_one('video source')['src']=='/videos/2026-12-27/trump-cuba-ultima-hora.mp4'
+          assert Path('docs/videos/2026-12-27/trump-cuba-ultima-hora.mp4').is_file()
+          assert Path('docs/videos/2026-12-26/cuba-florida-short-profesional.mp4').is_file()
+          PY
+          git rm trump-cuba-27dic.zip
+          git add ediciones/2026-12-27.html img/d27-trump-cuba-video.jpg videos/2026-12-27/trump-cuba-ultima-hora.mp4 docs/
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git commit -m 'Publicar ultima hora de Cuba y video; conservar archivo'
+          git push origin HEAD:refs/heads/dot/trump-cuba-27dic
