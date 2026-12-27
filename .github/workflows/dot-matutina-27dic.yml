@@ -1,0 +1,59 @@
+name: Validar y compilar matutina 27 dic
+on:
+  push:
+    branches: ['dot/matutina-27dic']
+    paths: ['.github/workflows/dot-matutina-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  build-edition:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/matutina-27dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify base and exact editorial package
+        run: |
+          test "$(git rev-parse HEAD~2)" = '57861996f3ebd52effdefadaf07c57f86a2206fc'
+          echo 'd8ec9f77bd5866e973abed25c51e9696cf28241f0d2c15c3232d73e244a2c11b  matutina-27dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          expected = {'ediciones/2026-12-26.html','ediciones/2026-12-27.html','img/d27-resumen-matutina-portada.jpg','videos/2026-12-27/resumen-matutina.mp4','videos/2026-12-27/resumen-matutina.vtt','img/d27-dot-canada.webp','img/d27-dot-clima.webp','img/d27-dot-cuba.webp','img/d27-dot-econ.webp','img/d27-dot-humor.webp','img/d27-dot-maryland.webp','img/d27-dot-nba.webp','img/d27-dot-nfl.webp','img/d27-dot-nicaragua.webp','img/d27-dot-politica.webp','img/d27-dot-salud.webp','img/d27-dot-solar.webp','img/d27-dot-usa.webp'}
+          with zipfile.ZipFile('matutina-27dic.zip') as z:
+              assert set(z.namelist()) == expected and len(z.namelist()) == len(expected)
+              for name in expected:
+                  p=Path(name); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(z.read(name))
+          PY
+      - name: Compile and preserve all historical URLs
+        run: |
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python - <<'PY'
+          import json,subprocess,pathlib
+          from bs4 import BeautifulSoup
+          old=json.loads(subprocess.check_output(['git','show','57861996f3ebd52effdefadaf07c57f86a2206fc:docs/buscar.json']))
+          new=json.load(open('docs/buscar.json'))
+          assert len(old)==745 and len(new)==755 and {x['u'] for x in old}<={x['u'] for x in new}
+          today=[x for x in new if x['u'].startswith('/2026/12/27/')]; assert len(today)==19
+          for x in today:
+              p=pathlib.Path('docs') / x['u'].strip('/') / 'index.html'
+              s=BeautifulSoup(p.read_text(),'lxml'); i=s.select_one('.fig-heroe img'); assert i and (pathlib.Path('docs') / i['src'].lstrip('/')).is_file()
+          assert pathlib.Path('docs/videos/2026-12-27/resumen-matutina.mp4').stat().st_size > 100000
+          assert not subprocess.check_output(['git','diff','--name-only','--diff-filter=D']).strip()
+          print('745 links preserved; 19 today; all visual assets verified')
+          PY
+      - name: Commit generated edition only on editorial branch
+        run: |
+          git rm matutina-27dic.zip
+          git add -- ediciones/2026-12-26.html ediciones/2026-12-27.html img/d27-dot-*.webp img/d27-resumen-matutina-portada.jpg videos/2026-12-27/ docs/
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Matutina 27 de diciembre: 19 notas, 15 secciones y fotos reales'
+          git push origin HEAD:refs/heads/dot/matutina-27dic
