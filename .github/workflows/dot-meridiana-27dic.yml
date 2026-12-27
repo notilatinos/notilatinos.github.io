@@ -1,0 +1,67 @@
+name: Validar meridiana 27 dic
+on:
+  push:
+    branches: ['dot/meridiana-27dic']
+    paths: ['.github/workflows/dot-meridiana-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  validate-edition:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/meridiana-27dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify base and exact package
+        run: |
+          test "$(git rev-parse HEAD~2)" = '3fada989ebc1abce1550295ccb141d49ece1f337'
+          echo 'd80315edd8150b6444c9b7d02568a7bdbe5b2afdd9ff840c3004724dc6af1116 meridiana-27dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          names={'ediciones/2026-12-26.html','ediciones/2026-12-27.html','img/d27-med-border.webp','img/d27-med-mai.webp','img/d27-med-maiz.webp','img/d27-med-nytaxi.webp','img/d27-med-quisqueya.webp','img/d27-med-rio.webp','img/d27-med-toronto.webp','img/d27-meridiana-portada.jpg','img/d27-caricom-portada.jpg','videos/2026-12-27/resumen-meridiana.mp4','videos/2026-12-27/resumen-meridiana.vtt','videos/2026-12-27/caricom-mediacion.mp4','videos/2026-12-27/caricom-mediacion.vtt'}
+          with zipfile.ZipFile('meridiana-27dic.zip') as z:
+              assert set(z.namelist())==names and len(z.namelist())==len(names)
+              for name in names:
+                  p=Path(name); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(z.read(name))
+          PY
+      - name: Compile and verify 60 current stories and archive
+        run: |
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python - <<'PY'
+          import json,subprocess,pathlib,collections
+          from bs4 import BeautifulSoup
+          base='3fada989ebc1abce1550295ccb141d49ece1f337'
+          old=json.loads(subprocess.check_output(['git','show',base+':docs/buscar.json']))
+          new=json.load(open('docs/buscar.json'))
+          assert len(old)==781 and len(new)==796 and {x['u'] for x in old}<={x['u'] for x in new}
+          today=[x for x in new if x['u'].startswith('/2026/12/27/')]; assert len(today)==60
+          counts=collections.Counter(x['k'].split(' · ')[0] for x in today); assert len(counts)==15 and set(counts.values())=={4},counts
+          for x in today:
+              p=pathlib.Path('docs')/x['u'].strip('/')/'index.html'; s=BeautifulSoup(p.read_text(),'lxml'); i=s.select_one('.fig-heroe img'); assert i and (pathlib.Path('docs')/i['src'].lstrip('/')).is_file(),x
+          home=BeautifulSoup(pathlib.Path('docs/index.html').read_text(),'lxml').select_one('#portada')
+          for bid in ['resumen-matutina-2026-12-27','video-matutina-ampliada','video-meridiana-2026-12-27']:
+              b=home.select_one('#'+bid); assert b and b.video and not b.find('p',recursive=False),bid
+          for phrase in ['voz sintética','guion y música originales','fotografías de archivo acreditadas en cada nota']:
+              assert phrase not in home.get_text(' ',strip=True).lower(),phrase
+          assert not subprocess.check_output(['git','diff','--name-only','--diff-filter=D']).strip()
+          for movie in ['resumen-meridiana','caricom-mediacion']:
+              assert (pathlib.Path('docs/videos/2026-12-27')/(movie+'.mp4')).stat().st_size>100000
+          print('796 total, 781 preserved, 60 today, four per section, clean portada')
+          PY
+      - name: Commit editorial output only on authorized test branch
+        run: |
+          git rm meridiana-27dic.zip
+          git add -- ediciones/2026-12-26.html ediciones/2026-12-27.html img/d27-med-*.webp img/d27-meridiana-portada.jpg img/d27-caricom-portada.jpg videos/2026-12-27/ docs/
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Meridiana: 60 notas, 15 secciones, dos videos y archivo íntegro'
+          git push origin HEAD:refs/heads/dot/meridiana-27dic
