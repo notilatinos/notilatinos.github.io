@@ -19,8 +19,8 @@ jobs:
           python-version: '3.12'
       - name: Verify base and exact editorial package
         run: |
-          test "$(git rev-parse HEAD~3)" = '753ac979a0e14ea4d34400342691eeda316d7a76'
-          echo '1b0eac5899d696f73bb39263d8c96a12a6f435ea058580811d0e2c53698c7f21  matutina-ampliada-27dic.zip' | sha256sum -c -
+          test "$(git rev-parse HEAD~5)" = '753ac979a0e14ea4d34400342691eeda316d7a76'
+          echo 'bf70f022116c12111acb365391b351c72eb7af7254694cecc7ec71b581e094bc  matutina-ampliada-27dic.zip' | sha256sum -c -
           python - <<'PY'
           import zipfile
           from pathlib import Path
