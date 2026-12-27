@@ -1,0 +1,53 @@
+name: Validar estelar 26 diciembre 2026
+on:
+  push:
+    branches: ['dot/estelar-26dic']
+    paths: ['.github/workflows/dot-estelar-26dic.yml']
+permissions:
+  contents: write
+jobs:
+  editorial:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/estelar-26dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validar alcance, contenido y base
+        run: |
+          test "$(git rev-parse origin/main)" = "6ebddc5c0223af674289d500f8ecd8d7332872e6"
+          echo 'b5b4d3056797ce6ae4c2ef55186592523da94a91e718f517a73c455c3de89fda  estelar-26dic.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, json, pathlib
+          allowed={'ediciones/2026-12-26.html','tests/test_estelar_2026_12_26.py','img/d26-e-buque.webp','img/d26-e-avion.webp','img/d26-e-polvora.webp','img/d26-e-garcia.webp','img/d26-e-canada.webp','img/d26-e-trump.webp','img/d26-e-colombia.webp','img/d26-e-gas.webp','img/d26-resumen-estelar-portada.jpg','videos/2026-12-26/resumen-estelar.mp4','videos/2026-12-26/resumen-estelar.vtt'}
+          with zipfile.ZipFile('estelar-26dic.zip') as z:
+              assert set(z.namelist())==allowed and len(z.namelist())==len(allowed) and z.testzip() is None
+              z.extractall('.')
+          old={x['u'] for x in json.load(open('docs/buscar.json'))}
+          assert len(old)==726
+          pathlib.Path('/tmp/notilatinos-old.json').write_text(json.dumps(sorted(old)))
+          PY
+      - name: Compilar y verificar edición
+        run: |
+          python3 -m pip install beautifulsoup4 lxml
+          python3 build.py
+          python3 - <<'PY'
+          import json
+          old=set(json.load(open('/tmp/notilatinos-old.json')))
+          current={a['u'] for a in json.load(open('docs/buscar.json'))}
+          assert len(current)==736 and old < current and len(current-old)==10
+          assert len([a for a in current if a.startswith('/2026/12/26/')])==48
+          print('726 enlaces históricos intactos; 10 noticias nuevas.')
+          PY
+          for f in tests/test_current_edition.py tests/test_estelar_2026_12_26.py tests/test_vespertina_2026_12_26.py tests/test_serie_caribe_2026_12_26.py tests/test_reportaje_cuba_2026_12_26.py tests/test_tomateros_2026_12_26.py tests/test_recovery.py; do python3 "$f" || exit 1; done
+      - name: Guardar solo archivos editoriales en la rama temporal
+        run: |
+          test "$(git branch --show-current)" = 'dot/estelar-26dic'
+          git rm estelar-26dic.zip
+          git add ediciones/2026-12-26.html tests/test_estelar_2026_12_26.py img/d26-e-*.webp img/d26-resumen-estelar-portada.jpg videos/2026-12-26/resumen-estelar.mp4 videos/2026-12-26/resumen-estelar.vtt docs
+          git diff --cached --name-only
+          git config user.name 'NotiLatinos editorial'
+          git config user.email 'notilatinos@users.noreply.github.com'
+          git commit -m 'Edición estelar: 10 novedades, resultados y reel'
+          git push origin HEAD:refs/heads/dot/estelar-26dic
