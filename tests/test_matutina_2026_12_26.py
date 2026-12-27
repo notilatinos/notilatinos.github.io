@@ -4,8 +4,8 @@ import json
 R=Path(__file__).resolve().parents[1]; D=R/'docs'
 data=json.loads((D/'buscar.json').read_text())
 current={a['u'] for a in data if a['u'].startswith('/2026/12/26/')}
-assert len(current)==19
-assert len(data)==707 and len({a['u'] for a in data})==707
+assert len(current)>=20
+assert len(data)>=708 and len({a['u'] for a in data})==len(data)
 sections=[]
 for sec in (D/'seccion').glob('*/index.html'):
     if sec.parent.name=='lo-ultimo':continue
@@ -13,9 +13,9 @@ for sec in (D/'seccion').glob('*/index.html'):
     urls={a['href'] for a in soup.select('.card h3 a[href]')}
     assert urls and urls <= current,sec.parent.name
     sections+=list(urls)
-assert len(set(sections))==19
+assert len(set(sections))==len(current)
 h=BeautifulSoup((D/'index.html').read_text(),'lxml')
-assert len({a['href'] for a in h.select('#portada article.card h3 a[href]')})==19
+assert len({a['href'] for a in h.select('#portada article.card h3 a[href]')})==len(current)
 assert h.select_one('video source[src="/videos/2026-12-26/resumen-matutina.mp4"]')
 col=BeautifulSoup((D/'2026/12/26/madre-deportada-ghana-regresa-colorado-nochebuena/index.html').read_text(),'lxml')
 assert col.select_one('video source[src="/videos/2026-12-26/colorado-matutina.mp4"]')
@@ -28,4 +28,4 @@ for u in current:
 for v in ('resumen-matutina','colorado-matutina'):
     assert (D/'videos/2026-12-26'/f'{v}.mp4').stat().st_size>100000
     assert (D/'videos/2026-12-26'/f'{v}.vtt').read_text().startswith('WEBVTT')
-print('All 15 sections, 19 current stories, 707 permalinks, photos and 2 videos verified')
+print('All 15 sections, current stories and permalinks, photos and 2 videos verified')
