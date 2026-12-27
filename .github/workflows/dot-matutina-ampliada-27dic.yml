@@ -1,0 +1,66 @@
+name: Validar matutina ampliada 27 dic
+on:
+  push:
+    branches: ['dot/matutina-ampliada-27dic']
+    paths: ['.github/workflows/dot-matutina-ampliada-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  build-edition:
+    if: github.repository == 'notilatinos/notilatinos.github.io' && github.ref == 'refs/heads/dot/matutina-ampliada-27dic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify base and exact editorial package
+        run: |
+          test "$(git rev-parse HEAD~3)" = '753ac979a0e14ea4d34400342691eeda316d7a76'
+          echo '1b0eac5899d696f73bb39263d8c96a12a6f435ea058580811d0e2c53698c7f21  matutina-ampliada-27dic.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          expected = {'ediciones/2026-12-26.html','ediciones/2026-12-27.html','img/d27-serie-caribe-portada.jpg','img/d27-ampliacion-portada.jpg','img/d27-am-acapulco.webp','img/d27-am-arkansas.webp','img/d27-am-ball.webp','img/d27-am-bogota.webp','img/d27-am-catarina.webp','img/d27-am-cupet.webp','img/d27-am-ebola.webp','img/d27-am-factory.webp','img/d27-am-khanna.webp','img/d27-am-kwanzaa.webp','img/d27-am-managua.webp','img/d27-am-musk.webp','img/d27-am-nayarit.webp','img/d27-am-paramo.webp','img/d27-am-rogers.webp','img/d27-am-roundup.webp','img/d27-am-santamarta.webp','img/d27-am-serbia.webp','img/d27-am-shoes.webp','img/d27-am-tax.webp','videos/2026-12-27/ampliacion-matutina.mp4','videos/2026-12-27/ampliacion-matutina.vtt','videos/2026-12-27/resumen-matutina.mp4','videos/2026-12-27/resumen-matutina.vtt','videos/2026-12-27/serie-caribe-27dic.mp4','videos/2026-12-27/serie-caribe-27dic.vtt'}
+          with zipfile.ZipFile('matutina-ampliada-27dic.zip') as z:
+              assert set(z.namelist()) == expected and len(z.namelist()) == len(expected)
+              for name in expected:
+                  p=Path(name); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(z.read(name))
+          PY
+      - name: Compile and verify 45 articles, all section counts, no technical footer
+        run: |
+          python -m pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          python - <<'PY'
+          import json,subprocess,pathlib,collections
+          from bs4 import BeautifulSoup
+          old=json.loads(subprocess.check_output(['git','show','753ac979a0e14ea4d34400342691eeda316d7a76:docs/buscar.json']))
+          new=json.load(open('docs/buscar.json'))
+          assert len(old)==755 and len(new)==781 and {x['u'] for x in old}<={x['u'] for x in new}
+          today=[x for x in new if x['u'].startswith('/2026/12/27/')]; assert len(today)==45
+          counts=collections.Counter(x['k'].split(' · ')[0] for x in today); assert len(counts)==15 and set(counts.values())=={3}, counts
+          for x in today:
+              p=pathlib.Path('docs') / x['u'].strip('/') / 'index.html'
+              s=BeautifulSoup(p.read_text(),'lxml'); i=s.select_one('.fig-heroe img'); assert i and (pathlib.Path('docs') / i['src'].lstrip('/')).is_file(),x
+          home=BeautifulSoup(pathlib.Path('docs/index.html').read_text(),'lxml').select_one('#portada')
+          for block_id in ['resumen-matutina-2026-12-27','video-matutina-ampliada']:
+              block=home.select_one('#'+block_id); assert block and block.video and not block.find('p',recursive=False),block_id
+          text=home.get_text(' ',strip=True).lower()
+          for phrase in ['voz sintética','guion y música originales','fotografías de archivo acreditadas en cada nota']: assert phrase not in text,phrase
+          assert not subprocess.check_output(['git','diff','--name-only','--diff-filter=D']).strip()
+          for video in ['ampliacion-matutina','resumen-matutina','serie-caribe-27dic']: assert (pathlib.Path('docs/videos/2026-12-27')/(video+'.mp4')).stat().st_size > 100000
+          print('781 articles, 45 current, 15 sections x 3, homepage clean, no historic deletion')
+          PY
+      - name: Commit only editorial output on authorized branch
+        run: |
+          git rm matutina-ampliada-27dic.zip
+          git add -- ediciones/2026-12-26.html ediciones/2026-12-27.html img/d27-am-*.webp img/d27-serie-caribe-portada.jpg img/d27-ampliacion-portada.jpg videos/2026-12-27/ docs/
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Matutina ampliada: 45 notas, tres por sección y portada limpia'
+          git push origin HEAD:refs/heads/dot/matutina-ampliada-27dic
