@@ -1,0 +1,52 @@
+name: Validar última hora Cuba 28 de diciembre
+on:
+  push:
+    branches: [dot/cuba-urgente-28dic]
+    paths: ['.github/workflows/dot-cuba-urgente-28dic.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar y reconstruir sin perder historial
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD~2)" = d7a49bf1ac0f1385db37e5a9f8788851b0959df8
+          echo '73c1ef7f3470eb3d3d76be9b3d693479c5be5665c3507dc45941e98710bd24da  cuba-urgente-28dic.zip' | sha256sum -c
+          cp docs/buscar.json /tmp/before.json
+          find videos docs/videos -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/videos.sha
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('cuba-urgente-28dic.zip') as z:
+              assert set(z.namelist()) == {'ediciones/2026-12-27.html'}
+              z.extractall('.')
+          PY
+          pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          sha256sum -c /tmp/videos.sha >/dev/null
+          python - <<'PY'
+          import json
+          from bs4 import BeautifulSoup
+          from pathlib import Path
+          a=json.load(open('/tmp/before.json'));b=json.load(open('docs/buscar.json'))
+          assert len(a)==len(b)==816 and {x['u'] for x in a}=={x['u'] for x in b}
+          home=BeautifulSoup(Path('docs/index.html').read_text(),'lxml')
+          assert home.select_one('#destacada-trump-cuba-27dic') and len(home.select('video'))==7
+          article=BeautifulSoup(Path('docs/2026/12/27/trump-oportunidad-liberar-cuba-diaz-canel-responde/index.html').read_text(),'lxml')
+          assert 'Trump anuncia ataque' in article.h1.get_text() and article.select_one('#actualizacion-28-dic')
+          PY
+          git rm cuba-urgente-28dic.zip
+          git add ediciones/2026-12-27.html docs
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email 'editorial@notilatinos.com'
+          git commit -m 'Actualización informativa 28 diciembre: Cuba'
+          git push origin HEAD:dot/cuba-urgente-28dic
