@@ -1,0 +1,74 @@
+name: Validar matutina 28 diciembre
+on:
+  push:
+    branches: [dot/matutina-28dic]
+    paths: ['.github/workflows/dot-matutina-28dic.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar y construir
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD~2)" = 140133a216df485766512d18a18f397e167fb67f
+          echo 'f206853b1948ce38caf86cd27fb73f785216f91d69e22e8a0e23065c7b1896a4  matutina-28dic.zip' | sha256sum -c
+          cp docs/buscar.json /tmp/before.json
+          find videos docs/videos -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/videos.sha
+          python - <<'PY'
+          import zipfile
+          expected = {'ediciones/2026-12-26.html','ediciones/2026-12-27.html','ediciones/2026-12-28.html','img/d28-curry-resonancia-rodilla-warriors-suns.webp','img/d28-haiti-lista-preliminar-elecciones-2027.webp','img/d28-latam-barichara.webp','img/d28-latam-catarina.webp','img/d28-latam-guiria.webp','img/d28-latam-maracaibo.webp','img/d28-latam-narino.webp','img/d28-latam-penas.webp','img/d28-latam-saludpuerto.webp','img/d28-latam-terminal.webp','img/d28-mapocho.webp','img/d28-mers-cdc.webp','img/d28-mj-embajada-guatemala.webp','img/d28-mj-frontera-cr-ni.webp','img/d28-mj-tohono.webp','img/d28-mj-uscis.webp','img/d28-norte-boj.webp','img/d28-norte-cine.webp','img/d28-norte-confeti.webp','img/d28-norte-ine.webp','img/d28-norte-kinew.webp','img/d28-norte-lewis.webp','img/d28-norte-oro.webp','img/d28-norte-pasaporte.webp','img/d28-norte-sherrill.webp','img/d28-norte-trafico.webp','img/d28-pernil.webp','img/d28-raskin-agenda-judicial-congreso-2027.webp','img/d28-resumen-matutina-portada.jpg','img/d28-rusia-iran-condenan-china-sin-reaccion-nueva.webp','img/d28-santiago.webp','img/d28-satira-maleta-regreso-navidad.webp','img/d28-satira-ticket-fiestas-auditoria.webp','img/d28-serie-caribe-matutina-portada.jpg','img/d28-tiburones-universitario.webp','img/d28-towns-doble-doble-knicks-nets.webp','videos/2026-12-28/resumen-matutina.mp4','videos/2026-12-28/resumen-matutina.vtt','videos/2026-12-28/serie-caribe-matutina.mp4','videos/2026-12-28/serie-caribe-matutina.vtt'}
+          with zipfile.ZipFile('matutina-28dic.zip') as z:
+              assert len(z.namelist()) == len(expected) == 43 and set(z.namelist()) == expected
+              z.extractall('.')
+          PY
+          pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          sha256sum -c /tmp/videos.sha >/dev/null
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from bs4 import BeautifulSoup as B
+          old={x['u'] for x in json.load(open('/tmp/before.json'))}
+          new={x['u'] for x in json.load(open('docs/buscar.json'))}
+          assert len(old)==816 and old<=new and len(new)==861 and len(new-old)==45
+          d=Path('docs')
+          h=B((d/'index.html').read_text(),'lxml')
+          for i in h.select('#portada > section.bloque'):
+              n=len(i.select('article.card'))
+              if n: assert n==3, (i.get('id'),n)
+          assert len(h.select('#portada article.card'))==45
+          assert len(h.select('#portada video'))==2
+          sections=[p for p in (d/'seccion').glob('*/index.html') if p.parent.name!='lo-ultimo']
+          assert len(sections)==15
+          for p in sections:
+              assert len(B(p.read_text(),'lxml').select('.card h3 a[href]'))==3,p
+          photos=set()
+          for u in new-old:
+              s=B((d/u.strip('/')/'index.html').read_text(),'lxml')
+              a=s.select_one('article.nota')
+              im=a.select_one('figure.fig-heroe img')
+              assert im and im['alt'] and im['src'].startswith('/img/') and (d/im['src'].lstrip('/')).is_file(),u
+              assert a.select_one('.fig-heroe .credito'),u
+              photos.add(im['src'])
+          assert len(photos)==45
+          assert all('https://www.notilatinos.com'+u in (d/'news-sitemap.xml').read_text() for u in new-old)
+          print('Verified 45 stories, 15 sections, 45 photos, 816 old URLs, two videos')
+          PY
+          echo '2d399192d33e3f66fde0a6af694a6e96a1ca9fb8ff53d6699bfd1cfeb5309c40  docs/videos/2026-12-28/resumen-matutina.mp4' | sha256sum -c
+          echo 'ac8cfd63eb8dafe68ff71d7cc6b902431c3bda54c942d5a819d755a4d4dc4a8f  docs/videos/2026-12-28/serie-caribe-matutina.mp4' | sha256sum -c
+          git rm matutina-28dic.zip
+          git add ediciones/2026-12-26.html ediciones/2026-12-27.html ediciones/2026-12-28.html img/d28-* videos/2026-12-28 docs
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email 'editorial@notilatinos.com'
+          git commit -m 'Matutina 28 diciembre: 45 noticias y dos videos'
+          git push origin HEAD:dot/matutina-28dic
