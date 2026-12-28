@@ -1,0 +1,55 @@
+name: Validar cierre 27 de diciembre
+on:
+  push:
+    branches: [dot/cierre-27dic]
+    paths: ['.github/workflows/dot-cierre-27dic.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar base y reconstruir
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD~2)" = 35dee607b697c7d8bc414a3d55a251717d0f11e9
+          echo '12f7cce8d58e139248315d98d6df8120603e86a4977a62d8022dbbfc584e5155  cierre-27dic.zip' | sha256sum -c
+          cp docs/buscar.json /tmp/before.json
+          find videos docs/videos -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/videos.sha
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('cierre-27dic.zip') as z:
+              assert set(z.namelist()) == {'ediciones/2026-12-26.html','ediciones/2026-12-27.html'}
+              z.extractall('.')
+          PY
+          pip install beautifulsoup4 lxml
+          python build.py
+          python tests/test_current_edition.py
+          python tests/test_archivo_diario.py
+          sha256sum -c /tmp/videos.sha >/dev/null
+          python - <<'PY'
+          import json
+          from bs4 import BeautifulSoup
+          from pathlib import Path
+          before=json.load(open('/tmp/before.json')); after=json.load(open('docs/buscar.json'))
+          assert len(after)==816 and sum(x['u'].startswith('/2026/12/27/') for x in after)==80
+          assert {x['u'] for x in before}=={x['u'] for x in after}
+          h=BeautifulSoup(Path('docs/edicion/2026-12-27/index.html').read_text(),'lxml')
+          for cut in ['matutina','meridiana','vespertina','estelar']:
+              assert h.select_one('#'+cut+'-2026-12-27')
+          assert h.select_one('#destacada-trump-cuba-27dic')
+          assert 'Águilas clasifica al Round Robin' in Path('docs/2026/12/27/lvbp-cardenales-primer-lugar-tigres-tercero-aguilas-ocho-seguidas/index.html').read_text()
+          assert 'Charros se impuso 26–6' in Path('docs/2026/12/26/serie-del-caribe-2027-hermosillo-panorama-ligas-invernales/index.html').read_text()
+          PY
+          git rm cierre-27dic.zip
+          git add ediciones/2026-12-26.html ediciones/2026-12-27.html docs
+          git config user.name 'NotiLatinos Editorial'
+          git config user.email 'editorial@notilatinos.com'
+          git commit -m 'Cierre 27 diciembre: clasificación oficial y marcadores finales'
+          git push origin HEAD:dot/cierre-27dic
