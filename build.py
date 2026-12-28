@@ -241,15 +241,134 @@ NL_VIDEOS=[("9EfF3vccLSc","Las 7 noticias más destacadas · 8:00 a. m. Miami"),
  ("Rk42_3-ce8Q","¡Feliz Navidad! De nuestra familia NotiLatinos a la tuya"),
  ("Jk0yCMeRX_w","¡ICE apunta a Houston!"),
  ("-WF_Y0WcNXY","7 noticias que sacuden la víspera de Navidad")]
+def nl_youtube_records():
+    """Editorially verified public videos from the official channel, not an automatic search."""
+    path = os.path.join(RAIZ, "youtube-videos.json")
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        items = json.load(fh)
+    seen, records = set(), []
+    for item in items:
+        vid = item.get("id", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid) or vid in seen:
+            continue
+        if item.get("url") not in (f"https://www.youtube.com/watch?v={vid}",
+                                  f"https://www.youtube.com/shorts/{vid}"):
+            continue
+        if item.get("source", "").rstrip("/").lower() != "https://www.youtube.com/@notilatinos":
+            continue
+        seen.add(vid); records.append(item)
+    return records
+
+
+def nl_yt_date(item):
+    stamp = item.get("published", "")
+    if not stamp:
+        return ""
+    try:
+        from zoneinfo import ZoneInfo
+        if "T" in stamp:
+            date = dt.datetime.fromisoformat(stamp).astimezone(ZoneInfo("America/Chicago")).date()
+        else:
+            date = dt.date.fromisoformat(stamp)
+        return f"{date.day} de {MESES[date.month-1]} de {date.year}"
+    except (ValueError, TypeError):
+        return ""
+
+
+def nl_yt_card(item, *, gallery=False):
+    title = html.escape(item["title"]); url = html.escape(item["url"], quote=True)
+    thumb = f"https://i.ytimg.com/vi/{item['id']}/hqdefault.jpg"
+    fecha = html.escape(nl_yt_date(item))
+    article = item.get("article") or ""
+    related = (f'<p><a href="{html.escape(article, quote=True)}" style="color:#f5c400">Leer la nota relacionada →</a></p>'
+               if re.fullmatch(r"/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[a-z0-9-]+/",article) else "")
+    clase = "vcard" if gallery else "nl-video"
+    return (f'<article class="{clase}"><a href="{url}" aria-label="Ver en YouTube: {title}" '
+            'rel="noopener" target="_blank" style="display:block;color:inherit;text-decoration:none">'
+            f'<img src="{thumb}" alt="Miniatura oficial: {title}" width="480" height="360" loading="lazy" decoding="async" '
+            'style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px"/>'
+            f'<h3 style="margin:10px 0 4px;color:#fff">{title}</h3>'
+            f'<p style="font-size:13px;color:#d8e5e8;margin:5px 0">{fecha}</p>'
+            '<span style="display:inline-block;background:#f5c400;color:#071e2b;padding:7px 12px;border-radius:6px;font-weight:800">▶ Ver en YouTube</span></a>'
+            f'{related}</article>')
+
+
 def nl_videos_html():
-    cards="".join(
-      '<div class="nl-video"><iframe loading="lazy" '
-      'src="https://www.youtube-nocookie.com/embed/%s" title="%s — NotiLatinos" '
-      'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
-      '<p>%s</p></div>' % (v, html.escape(t), html.escape(t)) for v,t in NL_VIDEOS)
-    return ('<section class="bloque nl-videos" id="videos" aria-label="Videos">'
-            '<h2>▶ Videos NotiLatinos</h2><p>Del canal oficial @NotiLatinos.</p>'
-            '<div class="nl-videos-grid">'+cards+'</div></section>')
+    items = nl_youtube_records()
+    if not items:
+        items = [{"id":v,"title":t,"url":f"https://www.youtube.com/watch?v={v}"} for v,t in NL_VIDEOS]
+    # Six to eight fresh cards, prioritizing the longer analysis over its duplicate Short.
+    selected = [v for v in items if v["id"] != "TtmdYZll1iQ"][:8]
+    sports = next((v for v in items if v["id"] == "17MrAixylNs"),None)
+    if sports and sports not in selected:
+        selected[-1]=sports
+    cards="".join(nl_yt_card(v) for v in selected)
+    return ('<section class="bloque nl-videos" id="videos" aria-label="Videos de YouTube">'
+            '<h2>▶ Videos de NotiLatinos en YouTube</h2>'
+            '<div class="nl-videos-grid">'+cards+'</div>'
+            '<p><a href="/videos/" style="color:#f5c400;font-weight:800">Ver todos los videos →</a> · '
+            '<a href="https://www.youtube.com/@NotiLatinos" target="_blank" rel="noopener" style="color:#f5c400;font-weight:800">Ir al canal oficial →</a></p></section>')
+
+
+def nl_video_links(art, url):
+    items = [v for v in nl_youtube_records() if v.get("article")==url]
+    if not items:
+        return
+    # Put the direct link to the most specific report first on the updated Cuba story.
+    items.sort(key=lambda v:0 if v["id"]=="km-bgPMKQh0" else 1)
+    links = "".join(
+        f'<li><a href="{html.escape(v["url"],quote=True)}" target="_blank" rel="noopener" '
+        f'aria-label="Ver en YouTube: {html.escape(v["title"],quote=True)}">▶ {html.escape(v["title"])} · Ver en YouTube</a>'
+        f'<small> ({html.escape(nl_yt_date(v))})</small></li>' for v in items)
+    block=BeautifulSoup('<aside class="nl-youtube-links" aria-label="Videos del canal oficial" '
+        'style="background:#fff8e6;border-left:4px solid #f5c400;padding:14px 18px;margin:18px 0">'
+        '<h2 style="font-size:22px;margin:0 0 10px">Videos de NotiLatinos en YouTube</h2>'
+        '<ul style="margin:0;padding-left:18px">'+links+'</ul></aside>',"lxml").body.aside
+    fig=art.select_one("figure.fig-heroe")
+    if fig:
+        fig.insert_after(block.extract())
+    else:
+        art.append(block.extract())
+
+
+def nl_video_gallery():
+    """Update the existing dedicated videos page; retain its historical cards below."""
+    path=os.path.join(SAL,"videos","index.html")
+    records=nl_youtube_records()
+    if not records or not os.path.isfile(path):
+        return
+    with open(path,encoding="utf-8") as fh:
+        page=BeautifulSoup(fh.read(),"lxml")
+    main=page.find("main"); grid=main.select_one("section.grid") if main else None
+    if not grid:
+        return
+    ticker=page.select_one(".ticker")
+    if ticker:
+        ticker.clear()
+        tag=page.new_tag("span"); tag.string="VIDEOS"; ticker.append(tag)
+        ticker.append("Actualizado con publicaciones del canal oficial @NotiLatinos")
+    headings=main.find_all("p",class_="sub",recursive=False)
+    if headings:
+        headings[-1].string="Últimas publicaciones del canal. Toca la miniatura o Ver en YouTube para abrir el video."
+    intro=BeautifulSoup('<h2>Últimos videos publicados</h2><section class="grid" aria-label="Últimos videos de YouTube">'+
+                       "".join(nl_yt_card(v,gallery=True) for v in records)+'</section>'
+                       '<p><a href="https://www.youtube.com/@NotiLatinos" target="_blank" rel="noopener" style="color:#f5c400;font-weight:800">Ver canal oficial y suscribirse →</a></p>'
+                       '<h2>Archivo de videos</h2>',"lxml").body
+    for item in list(intro.contents):
+        grid.insert_before(item.extract())
+    oldfeat=grid.select_one(".feat")
+    if oldfeat:
+        oldfeat["class"]=[c for c in oldfeat.get("class",[]) if c!="feat"]
+    image=page.find("meta",property="og:image")
+    if image:image["content"]=f"https://i.ytimg.com/vi/{records[0]['id']}/hqdefault.jpg"
+    description=page.find("meta",attrs={"name":"description"})
+    if description:description["content"]="Videos recientes, reportajes y archivo del canal oficial @NotiLatinos. Enlaces directos para verlos en YouTube."
+    # Improve gallery mobile fit without changing archive players.
+    style=page.find("style")
+    if style:style.string=(style.string or "")+"\n.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.vcard h3{line-height:1.15;font-size:22px}"
+    with open(path,"w",encoding="utf-8") as fh:fh.write(str(page))
 
 NL_CSS='<style id="nl-mejoras">\n.cabecera .nav{position:sticky;top:0;z-index:50;background:#07332f;padding:8px 6px;border-radius:0 0 8px 8px}\n.cabecera .nav a{color:#fff!important;font-weight:700;padding:6px 8px;white-space:nowrap}\n.cabecera .nav a.activa{background:#e70300;border-radius:6px}\n.nl-ticker{background:#e70300;color:#fff;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:700}\n.nl-ticker .nl-ticker-tag{background:#f2b705;color:#17302c;padding:2px 8px;border-radius:4px;white-space:nowrap}\n.nl-ticker-ventana{overflow:hidden;flex:1}\n.nl-ticker-pista{display:inline-flex;gap:36px;white-space:nowrap;animation:nl-tick 60s linear infinite}\n.nl-ticker:hover .nl-ticker-pista{animation-play-state:paused}\n.nl-ticker a{color:#fff;text-decoration:none}\n@keyframes nl-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}\n.nl-buscador{position:relative;max-width:720px;margin:12px auto;padding:0 12px}\n.nl-buscador input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:2px solid #07332f;border-radius:10px}\n#busca-res{position:absolute;left:12px;right:12px;top:52px;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:60;overflow:hidden}\n#busca-res a{display:block;padding:10px 12px;color:#17302c;text-decoration:none;border-bottom:1px solid #eee}\n#busca-res .k{display:block;font-size:12px;color:#b30000;font-weight:700}\n.nl-videos{background:#07332f;color:#fff;padding:18px 14px;border-radius:12px;margin:22px 0}\n.nl-videos h2{color:#f2b705;margin:0 0 6px}\n.nl-videos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}\n.nl-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}\n.nl-video p{margin:6px 0 0;font-weight:700}\n.nl-navidad{background:linear-gradient(90deg,#b30000,#e70300);color:#fff;text-align:center;padding:10px;font-weight:800}\n</style>'
 BUSCADOR_JS = """
@@ -661,6 +780,7 @@ def render(eds, notas, mapas):
     shutil.copytree(os.path.join(RAIZ, "img"), os.path.join(SAL, "img"))
     if os.path.isdir(os.path.join(RAIZ, "videos")):
         shutil.copytree(os.path.join(RAIZ, "videos"), os.path.join(SAL, "videos"))
+        nl_video_gallery()
     idx_ed = {f: i for i, (f, _) in enumerate(eds)}
     article_templates = {f: plantilla(s, mapas[i], f) for i, (f, s) in enumerate(eds)}
 
@@ -673,6 +793,7 @@ def render(eds, notas, mapas):
         reescribir(art, mapa)
         del art["hidden"]
         art["id"] = "nota"
+        nl_video_links(art, n["url"])
         bajada = texto(art.select_one(".bajada")) or n["titulo"]
         im = art.select_one(".fig-heroe img") or art.find("img")
         imagen = DOM + im["src"] if im and im.get("src", "").startswith("/") else None
@@ -726,6 +847,17 @@ def render(eds, notas, mapas):
         elif u:
             seen_urls.add(u)
     limpiar_portada(port, f_hoy, es_hoy=True)
+    videos_by_id={v["id"]:v for v in nl_youtube_records()}
+    cuba_link_ids=["km-bgPMKQh0","cTH1D74KJkI","COFdVS7Yy98"]
+    # Editorial context, distinct from the current article's reporting.
+    if f_hoy==dt.date(2026,12,28):
+        first=port.select_one("#matutina-2026-12-28")
+        if first:
+            links=[videos_by_id[k] for k in cuba_link_ids if k in videos_by_id]
+            if links:
+                block=('<div aria-label="Videos relacionados en YouTube" style="padding:12px 5px"><strong>Videos relacionados de NotiLatinos</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+
+                       "".join(f'<a class="btn" href="{html.escape(v["url"],quote=True)}" target="_blank" rel="noopener">▶ {html.escape(v["title"])} · YouTube</a>' for v in links)+'</div></div>')
+                first.append(BeautifulSoup(block,"lxml").body.div.extract())
     port.append(BeautifulSoup(nl_videos_html(), "lxml").body.section.extract())
     port.append(BeautifulSoup(bloque_archivo(eds, f_hoy), "lxml").body.section.extract())
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
