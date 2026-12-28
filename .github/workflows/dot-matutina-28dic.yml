@@ -18,7 +18,7 @@ jobs:
       - name: Validar y construir
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD~2)" = 140133a216df485766512d18a18f397e167fb67f
+          test "$(git rev-parse HEAD~3)" = 140133a216df485766512d18a18f397e167fb67f
           echo 'f206853b1948ce38caf86cd27fb73f785216f91d69e22e8a0e23065c7b1896a4  matutina-28dic.zip' | sha256sum -c
           cp docs/buscar.json /tmp/before.json
           find videos docs/videos -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/videos.sha
@@ -61,7 +61,7 @@ jobs:
               assert a.select_one('.fig-heroe .credito'),u
               photos.add(im['src'])
           assert len(photos)==45
-          assert all('https://www.notilatinos.com'+u in (d/'news-sitemap.xml').read_text() for u in new-old)
+          assert all(('https://www.notilatinos.com'+u in (d/'news-sitemap.xml').read_text()) == ('/satira-' not in u) for u in new-old)
           print('Verified 45 stories, 15 sections, 45 photos, 816 old URLs, two videos')
           PY
           echo '2d399192d33e3f66fde0a6af694a6e96a1ca9fb8ff53d6699bfd1cfeb5309c40  docs/videos/2026-12-28/resumen-matutina.mp4' | sha256sum -c
