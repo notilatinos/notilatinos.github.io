@@ -300,7 +300,7 @@ def nl_videos_html():
     if not items:
         items = [{"id":v,"title":t,"url":f"https://www.youtube.com/watch?v={v}"} for v,t in NL_VIDEOS]
     # Six to eight fresh cards, prioritizing the longer analysis over its duplicate Short.
-    selected = [v for v in items if v["id"] != "TtmdYZll1iQ"][:8]
+    selected = [v for v in items if v["id"] not in {"TtmdYZll1iQ","EOcuZQ3P4B8","qd3ERM6u6Vk","Ypw3aIrT2VM"}][:8]
     sports = next((v for v in items if v["id"] == "17MrAixylNs"),None)
     if sports and sports not in selected:
         selected[-1]=sports
