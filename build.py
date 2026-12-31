@@ -201,7 +201,7 @@ def plantilla(soup, mapa, fecha=None):
         a = s.new_tag("a", href=ruta); a.string = txt; legales.append(a)
     pie.append(legales)
     scripts = [x.string or "" for x in s.find_all("script")]
-    comparte = next((x for x in scripts if "compartir" in x and "ICO" in x), "")
+    comparte = next((x for x in scripts if "compartir-btns" in x and "var ICO=" in x and "var NOTAS=" not in x), "")
     comparte = comparte.replace("'https://www.notilatinos.com/#/nota/'+slug",
                                 "(document.querySelector('link[rel=canonical]')||{}).href||location.href")
     return estilo, fuentes, str(cab), str(pie), comparte
