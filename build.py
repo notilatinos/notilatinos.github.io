@@ -754,9 +754,11 @@ def main():
     committed = False
     try:
         render(eds, notas, mapas)
-        from herramientas import modernizar
+        from herramientas import modernizar, redaccion
+        redaccion.revisar(stage)
         modernizar.DOC = __import__("pathlib").Path(stage)
         modernizar.main()
+        redaccion.terminar(stage)
         absent = sorted(p for p in old_paths if not os.path.isfile(os.path.join(stage, p)))
         if absent:
             raise SystemExit(f"BUILD SAFETY: {len(absent)} published pages would disappear: " + ", ".join(absent[:8]))
