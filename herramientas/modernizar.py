@@ -127,6 +127,10 @@ def main():
   sig=text(art.select_one('.firma')); dt=visible_time(sig,d); st,j=schema(s); prev=parse_iso(j.get('datePublished'))
   pub=dt or (prev if prev and prev.astimezone(TZ).date()==d else None); mod=parse_iso(j.get('dateModified'))
   if pub and (not mod or mod<pub or mod.astimezone(TZ).date()<d):mod=pub
+  revision=art.select_one('.firma .nl-meridiana time[datetime]')
+  if pub and revision:
+   edited=parse_iso(revision['datetime'])
+   if edited and edited>=pub:mod=edited
   if not pub: mod=None
   fig=art.select_one('figure.fig-heroe'); im=fig.select_one('img') if fig else None
   # Official original memo matches the video; archive photography kept for the other stories.
@@ -167,7 +171,7 @@ def main():
   s=read(n['path']); art=s.select_one('article.nota');old=art.select_one('.nl-relacionadas')
   if old:old.decompose()
   rel=[r for r in sections[n['section']] if r['url']!=n['url']][:4]
-  if rel:
+  if rel and not art.select_one('#cuenta-propinas'):
    block=s.new_tag('section',attrs={'class':'nl-relacionadas','aria-label':'Noticias relacionadas'});h=s.new_tag('h2');h.string='Noticias relacionadas';block.append(h);ul=s.new_tag('ul');block.append(ul)
    for item in rel:
     li=s.new_tag('li');a=s.new_tag('a',href=item['url']);a.string=item['title'];li.append(a);ul.append(li)
