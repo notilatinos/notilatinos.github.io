@@ -154,6 +154,9 @@ def plantilla(soup, mapa, fecha=None):
         dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
         barra = s.new_tag("div", attrs={"class": "fecha-edicion", "style": "background:var(--petroleo,#07332f);color:#fff;text-align:center;padding:8px 10px;font-weight:700;letter-spacing:.04em"})
         barra.string = f"{dias[fecha.weekday()]} {fecha.day} de {MESES[fecha.month-1]} de {fecha.year} · Edición N.º {num}"
+        if fecha==dt.date(2026,12,31):
+            label=s.find(class_="barra-fecha")
+            if label and "31 de diciembre" in label.text:barra.string=label.text
         cab.append(barra)
     if cab is not None and not cab.find(attrs={"class": "acerca-fijo"}):
         acerca = s.new_tag("section", attrs={"class": "acerca-fijo", "aria-label": "Acerca de NotiLatinos",
@@ -182,8 +185,7 @@ def plantilla(soup, mapa, fecha=None):
             tick=('<div class="nl-ticker"><span class="nl-ticker-tag">ÚLTIMAS NOTICIAS</span>'
                   '<div class="nl-ticker-ventana"><div class="nl-ticker-pista">'
                   +pista+pista+'</div></div></div>')
-        extra=BeautifulSoup(tick+'<div class="nl-navidad">🎄 ¡Feliz Navidad! '
-            'Gracias por acompañarnos — NotiLatinos</div>'
+        extra=BeautifulSoup(tick+
             '<div class="buscador nl-buscador" role="search">'
             '<input id="busca" type="search" autocomplete="off" '
             'placeholder="🔎 Buscar noticias por tema, país o fecha…" '
@@ -860,6 +862,7 @@ def render(eds, notas, mapas):
                 block=('<div aria-label="Videos relacionados en YouTube" style="padding:12px 5px"><strong>Videos relacionados de NotiLatinos</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+
                        "".join(f'<a class="btn" href="{html.escape(v["url"],quote=True)}" target="_blank" rel="noopener">▶ {html.escape(v["title"])} · YouTube</a>' for v in links)+'</div></div>')
                 first.append(BeautifulSoup(block,"lxml").body.div.extract())
+    for history in port.select('details[id^="hemeroteca-cortes-"]'): history.decompose()
     port.append(BeautifulSoup(nl_videos_html(), "lxml").body.section.extract())
     port.append(BeautifulSoup(bloque_archivo(eds, f_hoy), "lxml").body.section.extract())
     titulo_portada = "NotiLatinos | Noticias latinas en EE.UU."
