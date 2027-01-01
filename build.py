@@ -154,9 +154,9 @@ def plantilla(soup, mapa, fecha=None):
         dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
         barra = s.new_tag("div", attrs={"class": "fecha-edicion", "style": "background:var(--petroleo,#07332f);color:#fff;text-align:center;padding:8px 10px;font-weight:700;letter-spacing:.04em"})
         barra.string = f"{dias[fecha.weekday()]} {fecha.day} de {MESES[fecha.month-1]} de {fecha.year} · Edición N.º {num}"
-        if fecha==dt.date(2026,12,31):
+        if fecha>=dt.date(2026,12,31):
             label=s.find(class_="barra-fecha")
-            if label and "31 de diciembre" in label.text:barra.string=label.text
+            if label and f"{fecha.day} de {MESES[fecha.month-1]} de {fecha.year}" in label.text:barra.string=label.text
         cab.append(barra)
     if cab is not None and not cab.find(attrs={"class": "acerca-fijo"}):
         acerca = s.new_tag("section", attrs={"class": "acerca-fijo", "aria-label": "Acerca de NotiLatinos",
@@ -1088,11 +1088,11 @@ def nl_ingles(f_hoy, edition_dates):
         def rep(m):
             href=m.group(1)
             return f'<a href="{href}">{html.escape(TR[href][0])}</a>' if href in TR else m.group(0)
-        s=re.sub(r'<a href="(/2026/[^"]+)">[^<]+</a>',rep,s)
+        s=re.sub(r'<a href="(/20[0-9]{2}/[^"]+)">[^<]+</a>',rep,s)
         def rep2(m):
             href=m.group(1)
             return m.group(0).replace(m.group(2),html.escape(TR[href][0])) if href in TR else m.group(0)
-        return re.sub(r'<a href="(/2026/[^"]+)">.*?<span class="ult-tit">(.*?)</span>',rep2,s,flags=re.S)
+        return re.sub(r'<a href="(/20[0-9]{2}/[^"]+)">.*?<span class="ult-tit">(.*?)</span>',rep2,s,flags=re.S)
     def to_en(s,es_path,en_path,only_today=False):
         if only_today:
             s=re.sub(r'<article class="card[^"]*">.*?</article>',
