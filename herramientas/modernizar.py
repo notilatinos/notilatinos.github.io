@@ -127,7 +127,7 @@ def main():
   sig=text(art.select_one('.firma')); dt=visible_time(sig,d); st,j=schema(s); prev=parse_iso(j.get('datePublished'))
   pub=dt or (prev if prev and prev.astimezone(TZ).date()==d else None); mod=parse_iso(j.get('dateModified'))
   if pub and (not mod or mod<pub or mod.astimezone(TZ).date()<d):mod=pub
-  revision=art.select_one('.firma .nl-meridiana time[datetime],.firma .nl-vespertina time[datetime]')
+  revision=art.select_one('.firma .nl-meridiana time[datetime],.firma .nl-vespertina time[datetime],.firma .nl-estelar time[datetime]')
   if pub and revision:
    edited=parse_iso(revision['datetime'])
    if edited and edited>=pub:mod=edited
