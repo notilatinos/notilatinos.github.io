@@ -271,7 +271,7 @@ def nl_yt_date(item):
     try:
         from zoneinfo import ZoneInfo
         if "T" in stamp:
-            date = dt.datetime.fromisoformat(stamp).astimezone(ZoneInfo("America/Chicago")).date()
+            date = dt.datetime.fromisoformat(stamp).astimezone(ZoneInfo("America/New_York" if item.get("edition_timezone") == "Miami" else "America/Chicago")).date()
         else:
             date = dt.date.fromisoformat(stamp)
         return f"{date.day} de {MESES[date.month-1]} de {date.year}"
@@ -302,7 +302,7 @@ def nl_videos_html():
     if not items:
         items = [{"id":v,"title":t,"url":f"https://www.youtube.com/watch?v={v}"} for v,t in NL_VIDEOS]
     # Six to eight fresh cards, prioritizing the longer analysis over its duplicate Short.
-    selected = [v for v in items if v["id"] not in {"TtmdYZll1iQ","EOcuZQ3P4B8","qd3ERM6u6Vk","Ypw3aIrT2VM"}][:8]
+    selected = [v for v in items if not v.get("gallery_only") and v["id"] not in {"TtmdYZll1iQ","EOcuZQ3P4B8","qd3ERM6u6Vk","Ypw3aIrT2VM"}][:8]
     sports = next((v for v in items if v["id"] == "17MrAixylNs"),None)
     if sports and sports not in selected:
         selected[-1]=sports
